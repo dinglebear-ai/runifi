@@ -3,9 +3,7 @@
 This plugin exposes the Runifi skill and its existing stdio MCP server. It never
 provisions a controller or starts an HTTP daemon and does not need Claude Code
 hooks. The shared command, `runifi mcp`, works in Claude Code, Codex and APM with
-a Runifi binary already on PATH. On macOS, build Runifi from source and put
-the resulting binary on PATH; the npm launcher does not distribute a macOS
-binary. Linux x86-64 and Windows x86-64 may obtain Runifi from the npm package
+a Runifi binary already on PATH. Apple Silicon, Linux x86-64 and Windows x86-64 may use a matching release or the npm package
 `@dinglebear/runifi`.
 
 Configure the controller through the Runifi configuration file or inherited

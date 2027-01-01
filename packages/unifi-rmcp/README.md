@@ -87,7 +87,7 @@ the short Rust CLI name `runifi`.
 | Path | Command | Best for | Notes |
 |---|---|---|---|
 | npm / npx | `npx -y @dinglebear/runifi --help` | Local MCP clients and quick trials. | Downloads the matching `runifi` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for the current Linux host. |
+| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for Linux, Apple Silicon or Windows x64. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40030`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/runifi`. |
 | Claude Code | `claude --plugin-dir ./plugins/unifi` | Local plugin from this checkout. | Requires the native binary on PATH. |
@@ -95,8 +95,7 @@ the short Rust CLI name `runifi`.
 
 The Claude and Codex adapters both run `runifi mcp` and inherit the controller
 configuration. On macOS, build the binary and run `./target/release/runifi setup install`
-before loading either adapter. The npm binary distribution targets Linux and
-Windows x64. For both clients with APM, use `apm install -g dinglebear-ai/runifi/plugins/unifi`
+before loading either adapter. New releases include macOS arm64, Linux x64 and Windows x64. Older releases without the Mac archive require a source build. For both clients with APM, use `apm install -g dinglebear-ai/runifi/plugins/unifi`
 instead of a second manual registration.
 
 ### npm / npx
