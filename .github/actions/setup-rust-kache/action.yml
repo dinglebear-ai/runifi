@@ -110,6 +110,7 @@ runs:
       run: |
         set -euo pipefail
         if command -v kache >/dev/null 2>&1 &&
+           test -x "$(dirname "$(command -v kache)")/kache-engine" &&
            kache --version | grep -qE " ${KACHE_VERSION//./\\.}$"; then
           exit 0
         fi
@@ -125,7 +126,9 @@ runs:
         curl -fsSL --retry 3 -o "$temp/$artifact.sha256" "$url.sha256"
         (cd "$temp" && sha256sum -c --status "$artifact.sha256")
         tar -xzf "$temp/$artifact" -C "$temp"
-        install -Dm755 "$(find "$temp" -type f -name kache | head -n1)" "$RUNNER_TEMP/kache-bin/kache"
+        for bin in kache kache-engine; do
+          install -Dm755 "$(find "$temp" -type f -name "$bin" -print -quit)" "$RUNNER_TEMP/kache-bin/$bin"
+        done
         echo "$RUNNER_TEMP/kache-bin" >> "$GITHUB_PATH"
         "$RUNNER_TEMP/kache-bin/kache" --version
 
@@ -187,7 +190,7 @@ runs:
         inputs.enable-cache == 'true' &&
         runner.os == 'Linux' &&
         steps.profile.outputs.usable != 'true'
-      uses: Swatinem/rust-cache@42dc69e1aa15d09112580998cf2ef0119e2e91ae
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
       with:
         shared-key: ${{ inputs.cache-key }}
         save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.save-cache == 'true' }}
