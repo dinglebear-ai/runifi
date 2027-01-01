@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/dinglebear-ai/runifi/compare/v0.2.5...v0.3.0) (2027-01-01)
+
+### Features
+
+* Expose 369 individually discoverable UniFi Network tools, with structured parameters and the deprecated action router retained for compatibility. Add client RF history diagnostics and API coverage documentation ([#37](https://github.com/dinglebear-ai/runifi/pull/37)).
+* Refresh Claude and Codex plugin metadata and usage documentation for the named tools.
+
+### Bug Fixes
+
+* Resolve official UniFi site IDs ([#22](https://github.com/dinglebear-ai/runifi/pull/22)).
+* Use the canonical published npm package, Registry identity, and container smoke configuration ([#25](https://github.com/dinglebear-ai/runifi/pull/25), [#26](https://github.com/dinglebear-ai/runifi/pull/26), [#27](https://github.com/dinglebear-ai/runifi/pull/27), [#31](https://github.com/dinglebear-ai/runifi/pull/31)).
+
+### Dependencies and CI
+
+* Update Rust to 1.99.1, RMCP to 3.17.1, and Kache to 2.6.1 with the matching engine ([#37](https://github.com/dinglebear-ai/runifi/pull/37), [#40](https://github.com/dinglebear-ai/runifi/pull/40)).
+* Use GitHub-hosted release jobs, including Apple Silicon native builds; retain the existing regular CI runner policy.
+* Adopt AGPL-3.0 commercial dual licensing and retire OpenWiki integration ([#29](https://github.com/dinglebear-ai/runifi/pull/29), [#38](https://github.com/dinglebear-ai/runifi/pull/38)).
+
 ## [0.2.5](https://github.com/dinglebear-ai/runifi/compare/v0.2.4...v0.2.5) (2026-07-28)
 
 

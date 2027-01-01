@@ -82,6 +82,29 @@ PY
   files_checked+=("server.json")
 fi
 
+# Check release metadata which neither the version-bearing JSON collector nor
+# the existing Cargo.toml check can validate. Python errors must fail the job.
+python3 - <<'PY_VERSION'
+import json, re
+from pathlib import Path
+
+cargo = Path("Cargo.toml").read_text()
+canonical = re.search(r'^version = "([^"]+)"', cargo, re.M).group(1)
+manifest = json.loads(Path(".release-please-manifest.json").read_text())
+assert manifest["."] == canonical, "release manifest version mismatch"
+pkg = json.loads(Path("packages/unifi-rmcp/package.json").read_text())
+assert pkg["version"] == pkg["binaryVersion"] == canonical, "npm binary version mismatch"
+apm = Path("plugins/unifi/apm.yml").read_text()
+assert re.search(r'^version: ([^ #\n]+)', apm, re.M).group(1) == canonical, "APM version mismatch"
+lock = Path("Cargo.lock").read_text()
+for name in ("unifi", "unifi-rmcp", "xtask"):
+    pattern = r'^name = "' + name + r'"\nversion = "([^"]+)"'
+    assert re.search(pattern, lock, re.M).group(1) == canonical, f"Cargo.lock {name} version mismatch"
+meta = json.loads(Path("server.json").read_text())["_meta"]["io.modelcontextprotocol.registry/publisher-provided"]
+assert meta["distribution"]["npm"] == pkg["name"] + "@" + canonical, "registry distribution version mismatch"
+assert meta["buildInfo"]["version"] == canonical, "registry buildInfo version mismatch"
+PY_VERSION
+
 if [ ${#versions[@]} -eq 0 ]; then
   echo "[version-sync] No version-bearing files found — skipping"
   exit 0
