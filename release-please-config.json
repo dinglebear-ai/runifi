@@ -61,6 +61,11 @@
         "packages/unifi-rmcp/package.json",
         {
           "type": "json",
+          "path": "packages/unifi-rmcp/package.json",
+          "jsonpath": "$.binaryVersion"
+        },
+        {
+          "type": "json",
           "path": "server.json",
           "jsonpath": "$.version"
         },

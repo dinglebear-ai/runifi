@@ -1,6 +1,6 @@
 {
   "name": "@dinglebear/runifi",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "license": "AGPL-3.0-only",
   "description": "UniFi Network client, device, WLAN, firewall, and health operations over MCP and CLI.",
   "homepage": "https://runifi.dinglebear.ai",
@@ -55,7 +55,7 @@
     "http-server"
   ],
   "mcpName": "ai.dinglebear/runifi",
-  "binaryVersion": "0.2.5",
+  "binaryVersion": "0.3.0",
   "author": {
     "name": "dinglebear.ai",
     "url": "https://dinglebear.ai"
