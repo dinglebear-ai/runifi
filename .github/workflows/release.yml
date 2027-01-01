@@ -8,6 +8,10 @@ on:
       tag_name:
         description: "Existing release tag to attach assets to, e.g. v0.2.0"
         required: true
+      npm_only:
+        description: Publish only the npm launcher for an existing release with verified native assets
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +48,7 @@ jobs:
           echo "release_name=${release_name}" >> "$GITHUB_OUTPUT"
 
   build:
+    if: ${{ !inputs.npm_only }}
     needs: release-meta
     permissions:
       contents: write
@@ -157,6 +162,10 @@ jobs:
           files: dist/release-assets/*
 
   npm:
+    if: >-
+      !cancelled() && needs.release-meta.result == 'success' &&
+      (needs.publish-release.result == 'success' ||
+       (inputs.npm_only && needs.publish-release.result == 'skipped'))
     needs: [release-meta, publish-release]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -170,12 +179,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-
-      - name: Validate npm publication identity
+      - name: Verify published native assets before npm recovery
+        if: inputs.npm_only
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm whoami >/dev/null
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-meta.outputs.tag_name }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          gh release view "$TAG" --json isDraft --jq .isDraft | grep -qx false
+          gh release download "$TAG" --dir "$dir" --pattern 'runifi-*'
+          cd "$dir"
+          for file in runifi-{linux-x86_64,macos-arm64,windows-x86_64.exe,x86_64.tar.gz,macos-arm64.tar.gz,windows-x86_64.tar.gz}; do
+            expected=$(awk 'NR==1{print $1}' "$file.sha256")
+            [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]]
+            echo "$expected  $file" | sha256sum -c -
+          done
 
       - name: Verify npm package version matches release tag
         id: npm-version
@@ -210,8 +229,6 @@ jobs:
 
       - name: Publish npm package
         if: steps.published.outputs.exists == 'false'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public ./packages/unifi-rmcp
 
       - name: Smoke published npm launcher
