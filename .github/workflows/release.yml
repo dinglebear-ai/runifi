@@ -113,7 +113,7 @@ jobs:
             if [[ "$RUNNER_OS" == macOS ]]; then shasum -a 256 "$1"; else sha256sum "$1"; fi
           }
           if [[ "$RUNNER_OS" == macOS ]]; then
-            lipo -verify_arch arm64 "${{ matrix.artifact }}"
+            lipo "${{ matrix.artifact }}" -verify_arch arm64
             "./${{ matrix.artifact }}" --version
           fi
           checksum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
