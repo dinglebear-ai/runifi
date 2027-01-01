@@ -183,9 +183,22 @@ impl ServerHandler for UnifiRmcpServer {
                 .enable_prompts()
                 .build(),
         )
-        .with_server_info(Implementation::new(
-            self.state.config.server_name.clone(),
-            env!("CARGO_PKG_VERSION"),
+        .with_server_info(
+            Implementation::new(
+                self.state.config.server_name.clone(),
+                env!("CARGO_PKG_VERSION"),
+            )
+            .with_title("UniFi RMCP")
+            .with_description(env!("CARGO_PKG_DESCRIPTION"))
+            .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
+        )
+        .with_instructions(concat!(
+            "Use tools/list and unifi://schema/mcp-tool to discover named UniFi Network tools. ",
+            "Start with health, devices or clients for inspection and use each tool's typed schema. ",
+            "The legacy unifi(action, params) router is compatibility-only and not listed. ",
+            "In scoped authentication, reads require unifi:read (or unifi:admin); writes require unifi:admin. ",
+            "Writes change the selected controller's real network state: confirm the intended action and target with the operator. ",
+            "Controller credentials are configured server-side, never supplied as tool arguments.",
         ))
     }
 }

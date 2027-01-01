@@ -7,6 +7,8 @@ plus the `runifi` CLI. Agents can discover and call operations such as
 `clients`, `health`, `official_list_clients`, `unifi_get_client_stats`,
 and `get_client_rf_history` directly. The older `unifi(action=..., params=...)`
 tool remains as a deprecated compatibility router while consumers migrate.
+The MCP initialize response provides the registry-aligned title, description,
+website, and guidance to discover named tools and respect read/write scopes.
 
 **30-second path:** set `UNIFI_URL` and `UNIFI_API_KEY`, then run
 `npx -y @dinglebear/runifi health --json` -> start loopback HTTP with

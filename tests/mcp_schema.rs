@@ -137,3 +137,27 @@ fn every_atomic_tool_has_a_unique_name_and_matching_permissions() {
         "integer"
     );
 }
+
+#[test]
+fn initialize_identity_matches_registry_and_atomic_tool_contract() {
+    use rmcp::ServerHandler;
+
+    let server = unifi_rmcp::mcp::rmcp_server(unifi_rmcp::testing::loopback_state());
+    let info = server.get_info();
+    let registry: Value = serde_json::from_str(include_str!("../server.json")).unwrap();
+    let identity = serde_json::to_value(info.server_info).unwrap();
+    for key in ["title", "description", "websiteUrl", "version"] {
+        assert_eq!(identity[key], registry[key], "{key}");
+    }
+    let instructions = info.instructions.unwrap();
+    for text in [
+        "tools/list",
+        "unifi://schema/mcp-tool",
+        "compatibility-only",
+        "unifi:read",
+        "unifi:admin",
+        "server-side",
+    ] {
+        assert!(instructions.contains(text), "missing {text}");
+    }
+}
