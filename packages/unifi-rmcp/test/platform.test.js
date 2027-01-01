@@ -12,6 +12,11 @@ const {
 const { binaryVersion: pinnedBinaryVersion } = require("../package.json");
 
 test("maps supported platforms to release assets", () => {
+  assert.deepEqual(targetFor("darwin", "arm64"), {
+    asset: "runifi-macos-arm64.tar.gz",
+    binary: "runifi",
+  });
+  assert.throws(() => targetFor("darwin", "x64"), /Unsupported platform/);
   assert.deepEqual(targetFor("linux", "x64"), {
     asset: "runifi-x86_64.tar.gz",
     binary: "runifi",

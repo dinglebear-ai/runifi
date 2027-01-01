@@ -17,6 +17,9 @@ pub fn substitute_path(
             bail!("path template contains an empty parameter");
         }
         let value = path_scalar(params, key)?;
+        if value.trim().is_empty() || matches!(value.as_str(), "." | "..") {
+            bail!("invalid path parameter: {key}");
+        }
         path.replace_range(start..=end, &encode_path_segment(&value));
     }
 

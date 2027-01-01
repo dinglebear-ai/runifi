@@ -37,6 +37,9 @@ target_asset() {
   arch="$(uname -m)"
 
   case "${os}:${arch}" in
+    darwin:arm64)
+      printf '%s-macos-arm64.tar.gz' "${BINARY_NAME}"
+      ;;
     linux:x86_64|linux:amd64)
       printf '%s-x86_64.tar.gz' "${BINARY_NAME}"
       ;;
@@ -78,6 +81,19 @@ fi
 printf 'Downloading %s
 ' "${url}" >&2
 curl -fsSL "${url}" -o "${tmpdir}/${asset}"
+curl -fsSL "${url}.sha256" -o "${tmpdir}/checksum"
+expected="$(awk 'NR==1 {print $1}' "${tmpdir}/checksum")"
+[[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || { echo 'Invalid checksum' >&2; exit 1; }
+if command -v sha256sum >/dev/null; then
+  actual="$(sha256sum "${tmpdir}/${asset}" | awk '{print $1}')"
+else
+  actual="$(shasum -a 256 "${tmpdir}/${asset}" | awk '{print $1}')"
+fi
+[[ "$actual" == "$expected" ]] || { echo 'Checksum mismatch' >&2; exit 1; }
+member="$BINARY_NAME"
+if [[ "$asset" == *windows* ]]; then member="$member.exe"; fi
+[[ "$(tar -tzf "${tmpdir}/${asset}")" == "$member" ]] || exit 1
+[[ "$(tar -tvzf "${tmpdir}/${asset}")" == -* ]] || exit 1
 tar -xzf "${tmpdir}/${asset}" -C "${tmpdir}"
 
 binary="${tmpdir}/${BINARY_NAME}"

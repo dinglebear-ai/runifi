@@ -1,12 +1,13 @@
 # unifi-rmcp — CLAUDE.md
 
 Rust MCP server and CLI bridging the **UniFi Network controller REST API**.
-Exposes one action-dispatched MCP tool (`unifi`) plus the `runifi` CLI at
-full parity.
+Exposes atomic MCP tools generated from the capability registry plus the
+`runifi` CLI. The legacy `unifi(action=..., params=...)` surface is a
+deprecated compatibility router.
 
 > **Not read-only.** An earlier version of this file described this as a
 > "read-only REST bridge". That has not been true since the generated action
-> registry landed: 123 of the 266 actions are mutating and require
+> registry landed: 173 of the 369 capabilities are mutating and require
 > `unifi:admin`.
 
 ## Repo Facts
@@ -18,17 +19,17 @@ full parity.
 | Cargo workspace | 3 members: `.` (root), `crates/unifi`, `xtask` |
 | Root package | `unifi-rmcp` (edition 2024) |
 | Binary / CLI | `runifi` |
-| MCP tool | `unifi` |
+| MCP tools | 369 atomic capability tools + deprecated `unifi` compatibility router |
 | Service port | **40030** |
-| MSRV | 1.97.1 |
+| MSRV | 1.99.1 |
 | npm package | `@dinglebear/runifi` (`packages/unifi-rmcp/`) |
 
-All three members inherit edition 2024, Rust 1.97.1, package metadata, shared
+All three members inherit edition 2024, Rust 1.99.1, package metadata, shared
 dependencies, and the workspace lint policy. `rmcp` is exactly pinned to
-`=3.0.0-beta.2`, matching `Cargo.lock`; do not replace it with a caret range.
+`=3.17.1`, matching `Cargo.lock`; do not replace it with a caret range.
 
-`lab-auth` is a pinned git dependency on `dinglebear-ai/labby` (rev
-`87cec32`), already repointed off the dead `jmagar/lab.git` URL.
+`lab-auth` aliases `labby-auth`, a pinned git dependency on `dinglebear-ai/labby` (rev
+`226ca70`), already repointed off the dead `jmagar/lab.git` URL.
 
 ## The Controller
 
@@ -53,8 +54,8 @@ src/                          # unifi-rmcp — MCP/CLI projection layer
   token_limit.rs              Response size guardrail
   mcp.rs                      AppState, AuthPolicy, build_auth_layer, pub exports
   mcp/rmcp_server.rs          UnifiRmcpServer — rmcp ServerHandler (tools/resources/prompts) + scope checks
-  mcp/tools.rs                execute_tool() -> dispatch() — thin shim, plus HELP_TEXT
-  mcp/schemas.rs              tool_definitions() — builds the action enum from all_capabilities()
+  mcp/tools.rs                execute_tool() — thin atomic-tool shim + compatibility router
+  mcp/schemas.rs              tool_definitions() — projects all_capabilities() into atomic schemas
   mcp/prompts.rs              list_prompts() / get_prompt() — network_summary
   mcp/routes.rs               axum router, auth middleware, /health
 
@@ -64,9 +65,9 @@ crates/unifi/                 # unifi — reusable core (no MCP/CLI types)
   client.rs, http.rs          HTTP transport
   config.rs                   Controller-side config struct
   api.rs, api/{official,internal,path}.rs   Path families + ApiSourceFamily
-  actions.rs, actions/{official,internal,hybrid}.rs   Action routing; hybrid::resolve()
+  actions.rs, actions/{official,internal,hybrid,rf,rf_normalize}.rs   Request routing + RF composite
   capabilities.rs             Capability, AuthScope, all_capabilities(), find_capability()
-  capabilities/official_network.rs   Parses data/unifi_official_network_v10_3_58.json
+  capabilities/official_network.rs   Parses data/unifi_official_network_v11_1_69.json
   capabilities/internal_network.rs   Parses data/unifi_internal_endpoint_models.json + legacy/hybrid
 
 xtask/                        # dev tooling (edition 2024)
@@ -75,20 +76,29 @@ xtask/                        # dev tooling (edition 2024)
   forbidden_strings.rs, verify_policy.rs   guardrails
 ```
 
-## Action Surface
+## Capability / MCP Surface
 
-The action enum is **generated at build time from JSON inventories in
-`data/`** — it is not hand-maintained. `all_capabilities()` is the single
-source of truth.
+Capabilities are **generated at build time from JSON inventories in `data/`**
+plus a small set of deliberate convenience/composite capabilities.
+`all_capabilities()` is the single source of truth. Each runtime capability is
+projected into its own atomic MCP tool; the deprecated `unifi` router is
+callable but omitted from discovery.
 
 | Family | Count | Source | Path base |
 |---|---:|---|---|
-| `official_*` | 78 (36 mutating) | `data/unifi_official_network_v10_3_58.json` | `/proxy/network/integration/v1` |
-| `unifi_*` | 175 (87 mutating) | `data/unifi_internal_endpoint_models.json` (`runtime: true` only) | `/proxy/network/api/s/{site}`, `/proxy/network/v2/api/site/{site}` |
+| `official_*` | 84 (40 mutating) | `data/unifi_official_network_v11_1_69.json` | `/proxy/network/integration/v1` |
+| `unifi_*` | 271 (133 mutating) | `data/unifi_internal_endpoint_models.json` (`runtime: true` only) | `/proxy/network/api/s/{site}`, `/proxy/network/v2/api/site/{site}` |
 | Legacy convenience | 8 (read-only) | hardcoded in `internal_network.rs` | internal paths |
 | Hybrid aliases | 5 | hardcoded in `internal_network.rs` | resolves to official or internal |
-| `help` | 1 | `mcp/tools.rs` | n/a |
-| **Total in enum** | **267** | | |
+| RF composites | 1 | hardcoded in `internal_network.rs` | multiple internal endpoints |
+| **Total atomic tools** | **369** | | |
+
+`get_client_rf_history` is the first RF composite. It correlates current
+`/stat/sta` client state, historical `/stat/report/{granularity}.user`
+samples, paginated v2 system-log WiFi events, and current `/stat/device` AP radio
+context. System-log correlation follows `total_page_count` (or a short final page)
+with a 100-page / 10,000-event safety cap and emits an output warning if capped.
+Keep this orchestration in the core action layer, never in MCP shims.
 
 **Legacy convenience actions** (all read-only, `verification_mode:
 "legacy_alias"`): `clients`, `devices`, `wlans`, `health`, `alarms`,
@@ -109,7 +119,7 @@ Generated actions come from the `data/` inventories, so most additions are
 data changes, not code changes:
 
 1. **Generated action** — add/regenerate the entry in the relevant `data/`
-   JSON (`cargo run -p xtask -- official-api` / `internal-reference`), then
+   JSON (`cargo run -p xtask -- refresh-official-api` / `refresh-internal-reference`), then
    run `cargo run -p xtask -- verify-api-endpoints --mode contract`.
    Registration, scope, and the MCP schema enum follow automatically.
 2. **Hybrid alias** — add to `official_target()` and `internal_target()` in
@@ -251,20 +261,8 @@ The binary command the hook used to run still exists and is now **manual**:
 runifi setup plugin-hook [--no-repair] [--json]
 ```
 
-It maps `CLAUDE_PLUGIN_OPTION_*` env vars into `UNIFI_*`, refreshes the
-`~/.local/bin` copy of the binary, and runs check + auto-repair.
-
-**Credentials do not depend on it.** `plugins/unifi/.mcp.json` carries an `env`
-block that maps 12 `userConfig` keys straight into the server process
-(`${user_config.unifi_url}` → `UNIFI_URL`, and so on), so plugin settings reach
-the runtime on every launch with no hook and no manual step. `apply_plugin_options()`
-in `src/setup.rs` is the parallel `CLAUDE_PLUGIN_OPTION_*` translation used only
-when you invoke `setup plugin-hook` by hand — **keep the two maps in sync when you
-add or rename a `userConfig` key.**
-
-What `setup plugin-hook` still buys you manually: the `~/.local/bin` binary
-refresh and the preflight checks. Neither is required for the server to start
-configured.
+The manual hook maps legacy options. With `--no-repair` it never installs or repairs.
+Claude and Codex launch `runifi mcp` on PATH. See `plugins/unifi/README.md`.
 
 ## Build & Test
 

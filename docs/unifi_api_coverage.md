@@ -1,14 +1,14 @@
 ---
 title: "UniFi API Coverage"
 created: 2026-07-05
-updated: 2026-07-30
+updated: 2026-09-26
 ---
 
 # UniFi API Coverage
 
 ## Sources
 
-- Official Network API: `data/unifi_official_network_v10_3_58.json`
+- Official Network API: `data/unifi_official_network_v11_1_69.json`
 - Internal endpoint models: `data/unifi_internal_endpoint_models.json`
 
 ## API Families
@@ -19,11 +19,15 @@ updated: 2026-07-30
 
 ## Coverage
 
-- Official Network operations targeted: 78.
+- Official Network operations targeted: 84.
 - Internal Network reference rows sourced: 180.
-- Internal controller endpoint rows exposed at runtime: 175.
+- Internal controller endpoint rows exposed at runtime: 271.
 - Internal reference meta tools accounted but not exposed as controller endpoints: 5.
-- Existing live-verified unifi-rmcp actions preserved: clients, devices, wlans, health, alarms, events, sysinfo, me.
+- Existing live-verified conveniences preserved as direct tools: clients, devices, wlans, health, alarms, events, sysinfo, me.
+- Hybrid direct tools: 5.
+- RF composite direct tools: 1 (`get_client_rf_history`).
+- Total atomic MCP tools projected from registered capabilities: 369.
+- The legacy `unifi(action=..., params=...)` router remains only as deprecated compatibility behavior and is not included in the 369 atomic-tool count.
 
 ## Implementation Status
 
@@ -39,6 +43,9 @@ updated: 2026-07-30
 | `sysinfo` | internal | `GET /stat/sysinfo` | preserved |
 | `me` | internal | `GET /proxy/network/api/self` | preserved |
 | `unifi_list_alarms` | internal | `POST /v2/system-log/critical` | generic internal dispatcher |
+| `unifi_get_client_wifi_details` | internal | `GET /stat/sta` | typed direct tool; filters the requested current client locally |
+| `unifi_get_client_stats` | internal | `POST /stat/report/{granularity}.user` | typed direct tool; body carries attrs, client MAC, start, and end |
+| `get_client_rf_history` | composite | client report + `/stat/sta` + `/v2/system-log/all` + `/stat/device` | typed direct tool; correlated RF/client timeline |
 | `unifi_get_network_health` | internal | `GET /stat/health` | generic internal dispatcher |
 | `unifi_list_networks` | internal | `GET /rest/networkconf` | generic internal dispatcher |
 | `unifi_list_port_forwards` | internal | `GET /rest/portforward` | generic internal dispatcher |
@@ -49,11 +56,13 @@ updated: 2026-07-30
 | `list_wifi` | hybrid | official WiFi or `wlans` | implemented |
 | `get_system_info` | hybrid | official info or `sysinfo` | implemented |
 
-Official endpoint parity means every operation in `data/unifi_official_network_v10_3_58.json` is registered as an action, has a valid path template, has an auth scope, and is either contract-verified or safe-live verified. Contract verification is the CI-safe floor; live probing is an operator action.
+Official endpoint parity means every operation in `data/unifi_official_network_v11_1_69.json` is registered as a capability, has a valid path template, has an auth scope, and is either contract-verified or safe-live verified. Each registered runtime capability is projected as its own MCP tool; atomic dispatch uses the tool name as the capability action, while the deprecated `unifi` router resolves its explicit `action` argument for compatibility. Contract verification is the CI-safe floor; live probing is an operator action.
 
-The internal runtime surface is model-backed by `data/unifi_internal_endpoint_models.json` and exposes only controller endpoint rows with `runtime=true`. The five upstream-style meta helpers remain accounted in the source inventory, but they are not controller endpoints and are not exposed as runtime actions.
+The internal runtime surface is model-backed by `data/unifi_internal_endpoint_models.json` and exposes only controller endpoint rows with `runtime=true`. The five upstream-style meta helpers remain accounted in the source inventory, but they are not controller endpoints and are not exposed as runtime actions. Generated endpoint tools expose path placeholders directly and generic `query`/`body` fields where applicable; the client-statistics and RF tools use richer typed schemas.
 
-Internal endpoint parity proves action registration and route construction. Full upstream-style tool parity also requires action-specific argument mapping into request bodies and query strings. That request-construction layer is tracked in `docs/superpowers/plans/2026-07-05-wiremock-api-call-tests.md`.
+Historical client statistics use `POST /stat/report/{granularity}.user`, not GET. The request body contains the selected RF/statistics attributes, normalized client MAC, and Unix-millisecond `start`/`end` bounds. Supported granularities are `5minutes`, `hourly`, `daily`, and `monthly`. `/stat/session` is hotspot/captive-portal authorization history and is not used as normal WiFi association history; RF history correlates connect/disconnect/roam events from `/v2/system-log/all`. System-log correlation paginates using `total_page_count` (or short-page termination) and reports a warning if its 100-page / 10,000-event safety cap is reached.
+
+Internal endpoint parity proves capability registration and route construction. Full operation-specific schema parity for every generated endpoint is still broader than the current generic path/query/body projection and remains follow-up work.
 
 ## Endpoint Verification
 
@@ -88,3 +97,38 @@ Result interpretation:
 - `budget_exhausted`: live mode ran out of request budget; this fails verification.
 
 `mutating_live` is reserved for disposable or controlled sites. It is never the default.
+
+## Network 11.1.69 and unofficial clients
+
+The [official specification](https://developer.ui.com/network/v11.1.69/openapi.json)
+has 79 Network operations. The [developer portal](https://developer.ui.com/network/v11.1.69/getnetworksoverviewpage)
+also documents five connector methods. The six additions since 10.3.58 handle hotspot
+guest lookup, revocation and personal Wi-Fi passwords. Refresh the inventory with
+`cargo run -p xtask -- refresh-official-api`, then run `python3 scripts/network_inputs.py`
+to regenerate path, query, body, enum and discriminator schemas. Five connector
+methods use the bounded connector schema, not a general URL.
+
+The original 175 controller actions are supplemented by 96 actions. Reference
+contracts, not live traffic, were compared against:
+
+- [Art of WiFi](https://github.com/Art-of-WiFi/UniFi-API-client/tree/ed80728):
+  site and station management, guest history, tags, settings and AP reports.
+- [aiounifi](https://github.com/Kane610/aiounifi/tree/ca3c27b):
+  traffic rules, DPI applications, firewall zones and speed tests.
+- [Unpoller](https://github.com/unpoller/unifi/tree/611b7b0):
+  WAN health, load balancing, ISP status and UPS devices.
+- [UniFi MCP](https://github.com/sirkirby/unifi-mcp/tree/920cf48):
+  NAT, dynamic DNS, Matter, Thread, firewall ordering and traffic routes.
+
+Use `unifi_list_active_clients` with `{"query":{"include_traffic_usage":true}}`.
+Station commands like `unifi_block_client` accept a top-level `mac`; older callers
+can still send it in `body`. Commands are selected by the tool, not arbitrary
+caller-supplied command strings. A full settings update requires the resource
+ID and a controller-compatible body. Read the current record first; do not assume
+that a partial PUT preserves other settings.
+
+Unofficial firmware differs by model and version. These are not claims of parity
+with every helper in those projects: controller login, API key or cookie handling,
+privileged account changes, controller firmware installation, arbitrary URL execution,
+and client-local snapshot/comparison helpers are not generated from their APIs.
+Live availability is not inferred from the offline contract report.

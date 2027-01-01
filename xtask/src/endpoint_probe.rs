@@ -189,6 +189,7 @@ fn official_path_params(cfg: &Config, template: &str) -> Option<Value> {
         "firewallPolicyId",
         "firewallZoneId",
         "voucherId",
+        "guestId",
         "networkId",
         "lagId",
         "mcLagDomainId",
@@ -216,19 +217,7 @@ fn official_path_params(cfg: &Config, template: &str) -> Option<Value> {
 }
 
 pub fn internal_path(cfg: &Config, template: &str) -> String {
-    if template == "/api/self" {
-        return if cfg.legacy {
-            template.to_string()
-        } else {
-            "/proxy/network/api/self".to_string()
-        };
-    }
-    let api = InternalNetworkApi::new_for_test("", &cfg.site, cfg.legacy);
-    if let Some(suffix) = template.strip_prefix("/v2/") {
-        return api.v2_site_path(suffix.trim_start_matches("api/site/{site}/"));
-    }
-    let suffix = template.trim_start_matches('/');
-    api.v1_site_path(suffix)
+    InternalNetworkApi::new_for_test("", &cfg.site, cfg.legacy).resolve(template)
 }
 
 pub fn discover_site_id(client: &Client, cfg: &Config) -> Result<Option<String>> {

@@ -5,7 +5,7 @@ resolver = "2"
 [workspace.package]
 version = "0.2.5"
 edition = "2024"
-rust-version = "1.97.1"
+rust-version = "1.99.1"
 authors = ["dinglebear.ai <hello@dinglebear.ai>"]
 license = "AGPL-3.0-only"
 readme = "README.md"
@@ -15,7 +15,7 @@ description = "UniFi Network client, device, WLAN, firewall, and health operatio
 
 [workspace.dependencies]
 anyhow = "1"
-rmcp = { version = "=3.1.0", default-features = false }
+rmcp = { version = "=3.17.1", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"
@@ -71,7 +71,7 @@ rmcp = { workspace = true, features = [
   "transport-streamable-http-server",
   "transport-io",
 ] }
-tower-http = { version = "0.6", features = ["cors", "limit", "trace"] }
+tower-http = { version = "0.7", features = ["cors", "limit", "trace"] }
 
 # Serialization
 serde.workspace = true
@@ -81,10 +81,10 @@ serde_json.workspace = true
 chrono = { version = "0.4", features = ["serde"] }
 
 # Config
-toml = "0.8"
+toml = "1.2"
 
 # OAuth + JWT
-lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "87cec3241f9baef22335de9cc8629ebbcd8ba047", package = "lab-auth" }
+lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = ["http-axum"] }
 url = "2"
 
 # Logging
@@ -93,9 +93,9 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 tracing-appender = "0.2"
 
 # HTTP client
-reqwest = { version = "0.12", default-features = false, features = [
+reqwest = { version = "0.13", default-features = false, features = [
   "json",
-  "rustls-tls",
+  "rustls", "query", "form",
   "cookies",
 ] }
 
@@ -103,7 +103,7 @@ reqwest = { version = "0.12", default-features = false, features = [
 anyhow.workspace = true
 
 # Paths
-dirs = "5"
+dirs = "7"
 dotenvy = "0.15.7"
 unifi.workspace = true
 

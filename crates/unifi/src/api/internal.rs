@@ -40,6 +40,18 @@ impl InternalNetworkApi {
         }
     }
 
+    /// Resolve site-relative v1/v2 routes and controller-wide resources identically in probes and dispatch.
+    pub fn resolve(&self, path: &str) -> String {
+        if path.starts_with("/api/") || path.starts_with("/v2/api/") || path == "/status" {
+            let prefix = if self.legacy { "" } else { "/proxy/network" };
+            format!("{prefix}{path}")
+        } else if let Some(suffix) = path.strip_prefix("/v2/") {
+            self.v2_site_path(suffix.trim_start_matches("api/site/{site}/"))
+        } else {
+            self.v1_site_path(path)
+        }
+    }
+
     pub fn url(&self, path: &str) -> String {
         format!("{}{}", self.base_url, path)
     }

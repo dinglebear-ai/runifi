@@ -84,6 +84,7 @@ pub mod testing {
     pub async fn build_auth_state(data_dir: &std::path::Path) -> lab_auth::state::AuthState {
         let vars: Vec<(String, String)> = vec![
             ("UNIFI_MCP_AUTH_MODE".into(), "oauth".into()),
+            ("UNIFI_MCP_TOKEN_ENCRYPTION_KEY".into(), "11".repeat(32)),
             (
                 "UNIFI_MCP_PUBLIC_URL".into(),
                 "https://unifi.example.com".into(),

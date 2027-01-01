@@ -8,7 +8,7 @@ use rmcp::{
         GetPromptRequestParams, GetPromptResponse, Implementation, ListPromptsResult,
         ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams,
         ReadResourceResponse, ReadResourceResult, Resource, ResourceContents, ServerCapabilities,
-        ServerInfo, Tool,
+        ServerConfig, Tool, ToolAnnotations,
     },
     service::RequestContext,
     transport::streamable_http_server::{
@@ -59,13 +59,17 @@ impl ServerHandler for UnifiRmcpServer {
     ) -> Result<CallToolResponse, ErrorData> {
         let tool_name = request.name.to_string();
 
-        let action: String = request
-            .arguments
-            .as_ref()
-            .and_then(|m| m.get("action"))
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_owned();
+        let action = if tool_name == "unifi" {
+            request
+                .arguments
+                .as_ref()
+                .and_then(|m| m.get("action"))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned()
+        } else {
+            tool_name.clone()
+        };
 
         let auth = require_auth_context(&self.state, &context)?;
         let required_scope = required_scope_for(&action);
@@ -171,8 +175,8 @@ impl ServerHandler for UnifiRmcpServer {
 
     // ── server info ───────────────────────────────────────────────────────────
 
-    fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(
             ServerCapabilities::builder()
                 .enable_tools()
                 .enable_resources()
@@ -216,8 +220,8 @@ pub fn streamable_http_service(
 const SCHEMA_RESOURCE_URI: &str = "unifi://schema/mcp-tool";
 
 fn schema_resource() -> Resource {
-    Resource::new(SCHEMA_RESOURCE_URI, "unifi tool schema")
-        .with_description("JSON schema for the unifi MCP tool and its action-based parameters")
+    Resource::new(SCHEMA_RESOURCE_URI, "unifi MCP tool schemas")
+        .with_description("JSON schemas for individual UniFi tools")
         .with_mime_type("application/json")
 }
 
@@ -244,10 +248,19 @@ fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or_else(|| ErrorData::internal_error("tool definition missing inputSchema", None))?;
+    let read_only = value
+        .pointer("/annotations/mutating")
+        .and_then(Value::as_bool)
+        == Some(false);
     Ok(Tool::new_with_raw(
         Cow::Owned(name.to_string()),
         description,
         Arc::new(input_schema),
+    )
+    .with_annotations(
+        ToolAnnotations::new()
+            .read_only(read_only)
+            .destructive(!read_only),
     ))
 }
 
@@ -319,7 +332,20 @@ pub fn required_scope_for(action: &str) -> Option<&'static str> {
 
 fn is_validation_error(error: &anyhow::Error) -> bool {
     let message = error.to_string().to_ascii_lowercase();
-    message.contains(" is required") || message.contains("unknown unifi action")
+    message.contains(" is required")
+        || message.contains("unknown unifi action")
+        || message.contains("invalid granularity")
+        || message.contains("must be a non-negative integer timestamp")
+        || message.contains("command argument")
+        || message.contains("command does not match")
+        || message.contains("command body must be")
+        || message.contains("invalid path parameter")
+        || message.contains("missing required guest selection filter")
+        || message.contains("invalid duration")
+        || message.contains("missing required path parameter")
+        || message.contains("start must be less")
+        || message.contains("unable to resolve client selector")
+        || message.contains("is not currently connected")
 }
 
 // ── allowed hosts / origins ───────────────────────────────────────────────────

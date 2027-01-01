@@ -83,5 +83,8 @@ pub async fn request_json(
     if !status.is_success() {
         anyhow::bail!("UniFi HTTP {status} from {url}: {value}");
     }
+    if value.pointer("/meta/rc").and_then(Value::as_str) == Some("error") {
+        anyhow::bail!("UniFi rejected {method} {path} despite HTTP {status}");
+    }
     Ok(value)
 }

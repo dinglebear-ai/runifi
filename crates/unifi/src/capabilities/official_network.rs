@@ -18,7 +18,7 @@ struct Operation {
 
 pub fn capabilities() -> Vec<Capability> {
     let inventory: Inventory = serde_json::from_str(include_str!(
-        "../../../../data/unifi_official_network_v10_3_58.json"
+        "../../../../data/unifi_official_network_v11_1_69.json"
     ))
     .expect("official UniFi inventory should be valid JSON");
     inventory

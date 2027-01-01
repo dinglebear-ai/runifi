@@ -406,3 +406,56 @@ fn hybrid_preference_validation_is_explicit() {
         .to_string();
     assert!(message.contains("unknown hybrid preference"));
 }
+
+#[tokio::test]
+async fn expanded_internal_endpoints_send_their_declared_requests() {
+    let registry: serde_json::Value =
+        serde_json::from_str(include_str!("../data/unifi_internal_endpoint_models.json")).unwrap();
+    let rows = registry["tools"].as_array().unwrap();
+    for row in &rows[registry["accounted_count"].as_u64().unwrap() as usize..] {
+        // Commands have a separate payload-level test.
+        if row.get("command").is_some() {
+            continue;
+        }
+        let action = row["action"].as_str().unwrap();
+        let path = row["path"].as_str().unwrap();
+        let method = row["method"].as_str().unwrap().to_lowercase();
+        let mut params = json!({});
+        let mut resolved = path.to_owned();
+        for part in path.split('{').skip(1) {
+            let key = part.split_once('}').unwrap().0;
+            let value = if key == "granularity" {
+                "daily"
+            } else {
+                "fixture"
+            };
+            params[key] = json!(value);
+            resolved = resolved.replace(&format!("{{{key}}}"), value);
+        }
+        if method == "post" || method == "put" {
+            params["body"] = json!({"name":"fixture"});
+        }
+        let expected =
+            if path.starts_with("/api/") || path.starts_with("/v2/api/") || path == "/status" {
+                resolved
+            } else if let Some(suffix) = resolved.strip_prefix("/v2/") {
+                format!("/v2/api/site/default/{suffix}")
+            } else {
+                format!("/api/s/default{resolved}")
+            };
+        let server = CaptureServer::spawn(200, r#"{"data":[]}"#);
+        let dispatcher = ActionDispatcher::new_for_test(test_config(server.url()));
+        dispatcher
+            .execute(ActionRequest {
+                action: action.into(),
+                params,
+            })
+            .await
+            .unwrap_or_else(|err| panic!("{action}: {err}"));
+        let request = server.request();
+        assert!(
+            request.starts_with(&format!("{method} /proxy/network{expected} ")),
+            "{action}: {request}"
+        );
+    }
+}

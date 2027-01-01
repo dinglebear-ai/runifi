@@ -13,7 +13,7 @@ use crate::verify_policy::{
     requires_fixture, take_live_budget,
 };
 
-const OFFICIAL_INPUT: &str = "data/unifi_official_network_v10_3_58.json";
+const OFFICIAL_INPUT: &str = "data/unifi_official_network_v11_1_69.json";
 const INTERNAL_INPUT: &str = "data/unifi_internal_endpoint_models.json";
 const OUTPUT_DIR: &str = "target/unifi_verification";
 

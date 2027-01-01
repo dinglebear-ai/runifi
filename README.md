@@ -2,20 +2,21 @@
 
 UniFi Network client, device, WLAN, firewall, and health operations over MCP and CLI.
 
-It exposes one MCP tool, `unifi`, plus the `runifi` CLI. Agents can inspect
-clients, devices, WiFi networks, health, alarms, events, controller sysinfo, and
-authenticated identity, and can use generated `official_*` / `unifi_*` actions
-when their MCP auth scope permits it.
+It exposes **atomic MCP tools** generated from the UniFi capability registry,
+plus the `runifi` CLI. Agents can discover and call operations such as
+`clients`, `health`, `official_list_clients`, `unifi_get_client_stats`,
+and `get_client_rf_history` directly. The older `unifi(action=..., params=...)`
+tool remains as a deprecated compatibility router while consumers migrate.
 
 **30-second path:** set `UNIFI_URL` and `UNIFI_API_KEY`, then run
 `npx -y @dinglebear/runifi health --json` -> start loopback HTTP with
-`UNIFI_MCP_HOST=127.0.0.1 npx -y @dinglebear/runifi serve` -> call `tools/call` with
-`{"action":"health"}`.
+`UNIFI_MCP_HOST=127.0.0.1 npx -y @dinglebear/runifi serve` -> call the atomic
+`health` MCP tool with an empty argument object.
 
 **Status:** operational RMCP upstream-client server. The preserved convenience
 actions are read-oriented; generated mutating actions require `unifi:admin`
 authorization. HTTP MCP supports loopback dev mode, static bearer tokens, and
-Google OAuth through `lab-auth`.
+Google OAuth through `labby-auth`.
 
 **Not for:** replacing the UniFi console, storing controller credentials for
 callers, bypassing UniFi permissions, generic HTTP proxying, multi-tenant
@@ -53,7 +54,7 @@ isolation, or passing UniFi API keys through MCP tool arguments.
 | Binary / CLI | `runifi` |
 | npm package | `@dinglebear/runifi` |
 | npm binary aliases | `unifi-rmcp`, `runifi` |
-| MCP tool | `unifi` |
+| MCP tools | Atomic capability tools + deprecated `unifi` compatibility router |
 | Config home | `~/.unifi-rmcp` on hosts, `/data` in containers |
 | Env prefixes | `UNIFI_*`, `UNIFI_MCP_*`, `UNIFI_RMCP_*` for npm launcher controls |
 
@@ -65,11 +66,13 @@ the short Rust CLI name `runifi`.
 - Read connected wireless and wired clients, network devices, WLAN configs,
   site health, active alarms, recent events, controller sysinfo, and current
   authenticated user.
-- Dispatch generated `official_*` actions for documented Network Integration API
-  endpoints.
-- Dispatch model-backed `unifi_*` internal controller actions and hybrid aliases
+- Expose generated `official_*` Network Integration API operations as atomic MCP tools.
+- Expose model-backed `unifi_*` internal controller operations and hybrid aliases
   such as `list_clients`, `list_devices`, `list_networks`, `list_wifi`, and
-  `get_system_info`.
+  `get_system_info` as atomic tools with per-operation schemas.
+- Correlate current WiFi client state, historical client reports, paginated system-log WiFi
+  events, and AP radio context through `get_client_rf_history`; correlation warns if the
+  10,000-event safety cap is reached.
 - Enforce `unifi:read` for read actions and `unifi:admin` for mutating actions
   in mounted HTTP MCP mode.
 - Provide setup, doctor, and endpoint-verification commands for local runtime
@@ -84,10 +87,16 @@ the short Rust CLI name `runifi`.
 | Path | Command | Best for | Notes |
 |---|---|---|---|
 | npm / npx | `npx -y @dinglebear/runifi --help` | Local MCP clients and quick trials. | Downloads the matching `runifi` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for the current Linux host. |
+| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for Linux, Apple Silicon or Windows x64. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40030`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/runifi`. |
-| Plugin | `claude plugin install plugins/unifi` | Claude Code local plugin setup from this checkout. | Ships the skill and `.mcp.json`. No session hooks — plugin settings reach the server through `.mcp.json`'s `${user_config.*}` env block, so no manual setup step is needed. |
+| Claude Code | `claude --plugin-dir ./plugins/unifi` | Local plugin from this checkout. | Requires the native binary on PATH. |
+| Codex | `codex mcp add unifi -- runifi mcp` | Manual local MCP registration. | Use the [plugin](plugins/unifi/README.md) for skills too. |
+
+The Claude and Codex adapters both run `runifi mcp` and inherit the controller
+configuration. On macOS, build the binary and run `./target/release/runifi setup install`
+before loading either adapter. New releases include macOS arm64, Linux x64 and Windows x64. Older releases without the Mac archive require a source build. For both clients with APM, use `apm install -g dinglebear-ai/runifi/plugins/unifi`
+instead of a second manual registration.
 
 ### npm / npx
 
@@ -118,9 +127,9 @@ cargo build --release
 ./target/release/runifi --help
 ```
 
-Minimum supported Rust version: 1.86. The Cargo workspace has three members:
+Minimum supported Rust version: 1.99.1. The Cargo workspace has three members:
 the root `unifi-rmcp` package, `crates/unifi` (reusable core), and `xtask`
-(dev tooling). All members inherit Rust edition 2024 and MSRV 1.97.1 from the
+(dev tooling). All members inherit Rust edition 2024 and MSRV 1.99.1 from the
 workspace root.
 
 ## Quickstart
@@ -249,44 +258,56 @@ as action arguments.
 
 ## MCP Tool Reference
 
-One MCP tool is exposed: `unifi`. Pass the required `action` argument to select
-the operation. The action enum is generated from the inventories in `data/`, so
-the surface is large:
+The MCP server exposes one **atomic tool per runtime capability**. Code Mode can
+search tool names, descriptions, and schemas directly instead of first discovering
+an action string. `crates/unifi/src/capabilities.rs` remains the runtime source
+of truth.
 
-| Family | Actions | Mutating |
+| Family | Atomic tools | Mutating |
 |---|---:|---:|
-| `official_*` | 78 | 36 |
-| `unifi_*` | 175 | 87 |
+| `official_*` | 84 | 40 |
+| `unifi_*` | 271 | 133 |
 | Preserved convenience | 8 | 0 |
 | Hybrid aliases | 5 | 0 |
-| `help` | 1 | 0 |
-| **Total** | **267** | **123** |
+| RF composites | 1 | 0 |
+| **Total atomic tools** | **369** | **173** |
 
-Counts are derived from `data/unifi_official_network_v10_3_58.json` and the
-`runtime: true` entries of `data/unifi_internal_endpoint_models.json`.
-`crates/unifi/src/capabilities.rs` is the source of truth at runtime.
+The legacy `unifi` router accepts direct calls for compatibility but is absent from discovery.
 
-### Preserved Convenience Actions
+### Common atomic tools
 
-| Action | Description | Required params | Optional params |
-|---|---|---|---|
-| `clients` | Connected wireless and wired clients. | none | none |
-| `devices` | Network devices: APs, switches, gateways. | none | none |
-| `wlans` | WiFi network configurations. | none | none |
-| `health` | Site health summary. | none | none |
-| `alarms` | Active alarms and alerts. | none | none |
-| `events` | Recent controller events. | none | `limit` |
-| `sysinfo` | Controller system information. | none | none |
-| `me` | Authenticated UniFi identity. | none | none |
-| `help` | Built-in action documentation. | none | none |
+| Tool | Purpose | Key inputs |
+|---|---|---|
+| `clients` | Connected wired and wireless clients | none |
+| `devices` | APs, switches, gateways | none |
+| `health` | Site/WAN/WLAN health | none |
+| `events` | Recent controller events | optional `limit` |
+| `unifi_get_client_wifi_details` | Current RF state for one wireless client | `client_mac` |
+| `unifi_get_client_stats` | Historical `/stat/report/{granularity}.user` samples | `client_id`; optional `granularity`, `duration`, `start`, `end` |
+| `get_client_rf_history` | Current RF state + historical samples + WiFi events + AP radio context | one of `client_id`, `client_mac`, `ip`; optional range/granularity/AP |
+| `official_list_clients` | Official Network Integration API client inventory | official path/query inputs |
+| `unifi_create_firewall_policy` | Internal controller mutation | query/body inputs; requires admin |
 
-### Generated Action Families
+`unifi_get_client_stats` validates granularities `5minutes`, `hourly`,
+`daily`, and `monthly`, then POSTs a historical report request with the
+resolved client MAC, selected attributes, and an epoch-millisecond range.
+
+`get_client_rf_history` adds provenance to each normalized sample/event.
+Missing controller telemetry remains missing rather than being inferred. Its
+association/roam history comes from the v2 system log. The legacy
+`/stat/session` endpoint is **hotspot/captive-portal authorization history**,
+not normal WiFi association or roaming history.
+
+### Generated action families
 
 | Family | Description | Scope behavior |
 |---|---|---|
-| `official_*` | Documented Network Integration API operations under `/proxy/network/integration/v1`. | Read operations require `unifi:read`; mutating operations require `unifi:admin`. |
-| `unifi_*` | Model-backed internal controller-compatible actions under `/proxy/network/api/s/{site}` and `/proxy/network/v2/api/site/{site}`. | Read operations require `unifi:read`; mutating operations require `unifi:admin`. |
-| Hybrid aliases | `list_clients`, `list_devices`, `list_networks`, `list_wifi`, `get_system_info`. | Use internal actions by default, or official API when `siteId` or `params.prefer="official"` is supplied. |
+| `official_*` | Documented Network Integration API operations under `/proxy/network/integration/v1`. Path placeholders are explicit atomic-tool inputs. | Reads require `unifi:read`; mutations require `unifi:admin`. |
+| `unifi_*` | Model-backed internal controller operations under `/proxy/network/api/s/{site}` and `/proxy/network/v2/api/site/{site}`. | Reads require `unifi:read`; mutations require `unifi:admin`. |
+| Hybrid aliases | `list_clients`, `list_devices`, `list_networks`, `list_wifi`, `get_system_info`. | Internal by default; `siteId` or `prefer="official"` selects the official backend. |
+
+The compatibility router remains available as `unifi(action=..., params=...)`
+for existing consumers, but new integrations should use atomic tools.
 
 Endpoint coverage is tracked in `docs/unifi_api_coverage.md`; contract and safe
 live verification are documented in `docs/unifi_endpoint_verification.md`.
@@ -316,15 +337,10 @@ runifi setup plugin-hook [--no-repair] [--json]
 
 Generated actions accept `--param k=v`, `--body-json JSON`, and `--json`.
 
-`setup plugin-hook` maps `CLAUDE_PLUGIN_OPTION_*` env vars into `UNIFI_*`,
-refreshes the `~/.local/bin` copy of the binary, and runs check + repair. It
-used to run automatically from a Claude Code `SessionStart`/`ConfigChange`
-hook; those hooks have been removed.
-
-You do **not** need to run it to configure the plugin: `plugins/unifi/.mcp.json`
-maps your plugin settings into the server's environment directly via
-`${user_config.*}`. Run it by hand only when you want the `~/.local/bin` binary
-refresh or the preflight checks.
+`setup plugin-hook` is a manual compatibility command. With `--no-repair` it
+checks without installing a binary or repairing appdata. Without that flag it
+can refresh the PATH copy and repair missing setup files. The plugins launch
+stdio directly and do not run hooks.
 
 ## Configuration
 
@@ -354,6 +370,7 @@ config; containers read `/data/.env`. Process environment overrides both.
 | `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | unset | Google OAuth client secret. |
 | `UNIFI_MCP_AUTH_ADMIN_EMAIL` | unset | Admin email for OAuth bootstrap. |
 | `UNIFI_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | OAuth state database path. |
+| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | Required for OAuth | Stable 32-byte encryption key (64 hex characters); store as a secret, separate from the signing key. |
 | `UNIFI_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | OAuth JWT signing key path. |
 | `UNIFI_MCP_HOME` | `~/.unifi-rmcp` | Appdata dir override; read by `setup` only. |
 
@@ -378,7 +395,7 @@ HTTP MCP auth policy:
 |---|---|---|
 | Loopback dev | `UNIFI_MCP_HOST` starts with `127.` or auth is explicitly disabled on loopback | Local unauthenticated development is allowed. |
 | Mounted bearer | Non-loopback with `UNIFI_MCP_TOKEN` | Requires `Authorization: Bearer <token>` and action scopes. |
-| Mounted OAuth | `UNIFI_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `lab-auth`. |
+| Mounted OAuth | `UNIFI_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `labby-auth`. |
 | Trusted gateway | `UNIFI_NOAUTH=true` | Assumes a reverse proxy or gateway already enforced auth. |
 
 `unifi:admin` satisfies `unifi:read`; `unifi:read` does not satisfy mutating
@@ -401,11 +418,11 @@ actions.
 ## Architecture
 
 ```text
-Capabilities   (src/capabilities.rs)   official/internal/hybrid registry
+Capabilities   (crates/unifi/src/capabilities.rs)   official/internal/hybrid registry
       |
-UnifiClient    (src/api.rs, src/unifi.rs) HTTP path families and transport
+UnifiClient    (crates/unifi/src/api.rs, client.rs) HTTP path families and transport
       |
-UnifiService   (src/app.rs)            action execution boundary
+UnifiService   (crates/unifi/src/service.rs)            action execution boundary
       |
 MCP shim       (src/mcp/tools.rs)      JSON args -> service -> Value
 CLI shim       (src/cli.rs)            argv -> service -> stdout
@@ -417,22 +434,22 @@ CLI shim       (src/cli.rs)            argv -> service -> stdout
   `.release-please-manifest.json`, and `server.json` must agree on the released
   version.
 - GitHub Releases publish the `runifi` binary consumed by the npm launcher.
-- The npm package name is `@dinglebear/runifi`; binary aliases are `@dinglebear/runifi` and
-  `runifi`.
-- Docker/OCI metadata uses `ghcr.io/dinglebear-ai/runifi:<version>`. The GHCR
-  namespace still reads `jmagar` because that is what
-  `.github/workflows/docker-publish.yml` publishes; the git remote is
-  `dinglebear-ai/runifi`. Do not "fix" one without the other.
-- `plugins/unifi/.mcp.json` must launch `npx -y @dinglebear/runifi mcp` so stdio
-  clients start the MCP transport rather than the HTTP server.
+- The npm package `@dinglebear/runifi` installs the `unifi-rmcp` and `runifi` aliases.
+- Docker images publish under `ghcr.io/dinglebear-ai/runifi`.
+- Both native plugins launch `runifi mcp` over stdio. Keep secrets out of manifests.
 - `plugins/unifi/` ships no Claude Code hooks. `scripts/validate-plugin-layout.sh`
   and `tests/setup_cli.rs` both fail if a `hooks/` directory or a manifest
   `hooks` key reappears.
 - The root README is curated. Source of truth for current actions and generated
-  endpoint coverage is `src/capabilities.rs`, the `data/` inventories,
+  endpoint coverage is `crates/unifi/src/capabilities.rs`, the `data/` inventories,
   `docs/unifi_api_coverage.md`, and `docs/unifi_endpoint_verification.md`.
 
 ## Development
+
+Runifi pins RMCP 3.17.1 and Rust 1.99.1. On trusted self-hosted Linux pushes
+to main, the setup action uses Kache 2.6.1 with the runner's native cache profile
+and configured MinIO endpoint. Pull requests use the credentialless Cargo cache.
+A successful PR does not prove a remote cache hit.
 
 ```bash
 cargo fmt --check

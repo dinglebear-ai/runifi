@@ -2,7 +2,7 @@
   "source": "neutral-upstream-network-mcp-reference",
   "source_count": 180,
   "accounted_count": 175,
-  "runtime_count": 175,
+  "runtime_count": 271,
   "non_runtime_count": 0,
   "meta_tool_count": 5,
   "tools": [
@@ -16,7 +16,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "adopt"
     },
     {
       "action": "unifi_archive_alarm",
@@ -28,7 +29,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "archive-alarm"
     },
     {
       "action": "unifi_archive_all_alarms",
@@ -40,31 +42,34 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "archive-all-alarms"
     },
     {
       "action": "unifi_authorize_guest",
       "title": "Authorize Guest",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "authorize-guest"
     },
     {
       "action": "unifi_block_client",
       "title": "Block Client",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "block-sta"
     },
     {
       "action": "unifi_configure_port_aggregation",
@@ -124,7 +129,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "backup"
     },
     {
       "action": "unifi_create_client_group",
@@ -292,7 +298,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "create-voucher"
     },
     {
       "action": "unifi_create_wlan",
@@ -340,7 +347,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "delete-backup"
     },
     {
       "action": "unifi_delete_client_group",
@@ -448,31 +456,34 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "force-provision"
     },
     {
       "action": "unifi_force_reconnect_client",
       "title": "Force Reconnect Client",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "kick-sta"
     },
     {
       "action": "unifi_forget_client",
       "title": "Forget Client",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "forget-sta"
     },
     {
       "action": "unifi_get_acl_rule_details",
@@ -585,7 +596,7 @@
     {
       "action": "unifi_get_client_stats",
       "title": "Get Client Stats",
-      "method": "GET",
+      "method": "POST",
       "path": "/stat/report/{granularity}.user",
       "mutating": false,
       "runtime": true,
@@ -622,13 +633,13 @@
       "action": "unifi_get_dashboard",
       "title": "Get Dashboard",
       "method": "GET",
-      "path": "/v2/aggregated-dashboard",
+      "path": "/stat/dashboard",
       "mutating": false,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "read",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
     },
     {
       "action": "unifi_get_device_details",
@@ -976,7 +987,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "speedtest-status"
     },
     {
       "action": "unifi_get_switch_capabilities",
@@ -1192,7 +1204,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "list-backups"
     },
     {
       "action": "unifi_list_blocked_clients",
@@ -1330,13 +1343,13 @@
       "action": "unifi_list_firewall_zones",
       "title": "List Firewall Zones",
       "method": "GET",
-      "path": "/v2/firewall/zone-matrix",
+      "path": "/v2/firewall/zone",
       "mutating": false,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "read",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
     },
     {
       "action": "unifi_list_networks",
@@ -1504,7 +1517,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "set-locate"
     },
     {
       "action": "unifi_lookup_by_ip",
@@ -1528,7 +1542,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "power-cycle"
     },
     {
       "action": "unifi_reboot_device",
@@ -1540,7 +1555,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "restart"
     },
     {
       "action": "unifi_recent_events",
@@ -1557,14 +1573,14 @@
     {
       "action": "unifi_rename_client",
       "title": "Rename Client",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "PUT",
+      "path": "/rest/user/{client_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_rename_device",
@@ -1581,14 +1597,14 @@
     {
       "action": "unifi_reorder_firewall_policies",
       "title": "Reorder Firewall Policies",
-      "method": "GET",
-      "path": "/v2/firewall-policies",
+      "method": "PUT",
+      "path": "/v2/firewall-policies/batch-reorder",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_revoke_voucher",
@@ -1600,19 +1616,20 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "delete-voucher"
     },
     {
       "action": "unifi_set_client_ip_settings",
       "title": "Set Client IP Settings",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "PUT",
+      "path": "/rest/user/{client_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_set_device_led",
@@ -1641,14 +1658,14 @@
     {
       "action": "unifi_set_outlet_state",
       "title": "Set Outlet State",
-      "method": "GET",
-      "path": "/stat/device",
+      "method": "PUT",
+      "path": "/rest/device/{device_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_set_site_leds",
@@ -1701,74 +1718,74 @@
     {
       "action": "unifi_toggle_firewall_policy",
       "title": "Toggle Firewall Policy",
-      "method": "GET",
-      "path": "/v2/firewall-policies",
+      "method": "PUT",
+      "path": "/v2/firewall-policies/{policy_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_toggle_oon_policy",
       "title": "Toggle OON Policy",
-      "method": "GET",
-      "path": "/v2/object-oriented-network-configs",
+      "method": "PUT",
+      "path": "/v2/object-oriented-network-config/{policy_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_toggle_port_forward",
       "title": "Toggle Port Forward",
-      "method": "GET",
-      "path": "/rest/portforward",
+      "method": "PUT",
+      "path": "/rest/portforward/{rule_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_toggle_qos_rule_enabled",
       "title": "Toggle QoS Rule Enabled",
-      "method": "GET",
-      "path": "/v2/qos-rules",
+      "method": "PUT",
+      "path": "/v2/qos-rules/{rule_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_toggle_traffic_route",
       "title": "Toggle Traffic Route",
-      "method": "GET",
-      "path": "/v2/trafficroutes",
+      "method": "PUT",
+      "path": "/v2/trafficroutes/{route_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_toggle_wlan",
       "title": "Toggle WLAN",
-      "method": "GET",
-      "path": "/rest/wlanconf",
+      "method": "PUT",
+      "path": "/rest/wlanconf/{wlan_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_trigger_rf_scan",
@@ -1780,7 +1797,8 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "spectrum-scan"
     },
     {
       "action": "unifi_trigger_speedtest",
@@ -1792,31 +1810,34 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "speedtest"
     },
     {
       "action": "unifi_unauthorize_guest",
       "title": "Unauthorize Guest",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "unauthorize-guest"
     },
     {
       "action": "unifi_unblock_client",
       "title": "Unblock Client",
-      "method": "GET",
-      "path": "/rest/user",
+      "method": "POST",
+      "path": "/cmd/stamgr",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "unblock-sta"
     },
     {
       "action": "unifi_update_acl_rule",
@@ -1833,14 +1854,14 @@
     {
       "action": "unifi_update_ap_group",
       "title": "Update Ap Group",
-      "method": "GET",
-      "path": "/v2/apgroups",
+      "method": "PUT",
+      "path": "/v2/apgroups/{group_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_update_autobackup_settings",
@@ -1881,14 +1902,14 @@
     {
       "action": "unifi_update_device_radio",
       "title": "Update Device Radio",
-      "method": "GET",
-      "path": "/stat/device",
+      "method": "PUT",
+      "path": "/rest/device/{device_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_update_dns_record",
@@ -1917,14 +1938,14 @@
     {
       "action": "unifi_update_firewall_policy",
       "title": "Update Firewall Policy",
-      "method": "GET",
-      "path": "/v2/firewall-policies",
+      "method": "PUT",
+      "path": "/v2/firewall-policies/{policy_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_update_gateway_settings",
@@ -1941,14 +1962,14 @@
     {
       "action": "unifi_update_network",
       "title": "Update Network",
-      "method": "GET",
-      "path": "/rest/networkconf",
+      "method": "PUT",
+      "path": "/rest/networkconf/{config_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_update_oon_policy",
@@ -2037,14 +2058,14 @@
     {
       "action": "unifi_update_traffic_route",
       "title": "Update Traffic Route",
-      "method": "GET",
-      "path": "/v2/trafficroutes",
+      "method": "PUT",
+      "path": "/v2/trafficroutes/{route_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_update_usergroup",
@@ -2085,14 +2106,14 @@
     {
       "action": "unifi_update_wlan",
       "title": "Update WLAN",
-      "method": "GET",
-      "path": "/rest/wlanconf",
+      "method": "PUT",
+      "path": "/rest/wlanconf/{wlan_id}",
       "mutating": true,
       "runtime": true,
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     },
     {
       "action": "unifi_upgrade_device",
@@ -2104,7 +2125,1169 @@
       "verified": true,
       "verification_mode": "contract_ok",
       "auth_scope": "admin",
-      "evidence": "neutral upstream Network MCP manifest plus source ApiRequest mapping"
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "upgrade"
+    },
+    {
+      "action": "unifi_stop_locating_device",
+      "title": "Stop Locating Device",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/devmgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "unset-locate"
+    },
+    {
+      "action": "unifi_cancel_rolling_upgrade",
+      "title": "Cancel Rolling Upgrade",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/devmgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "unset-rollupgrade"
+    },
+    {
+      "action": "unifi_extend_guest_validity",
+      "title": "Extend Guest Validity",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/hotspot",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "extend"
+    },
+    {
+      "action": "unifi_create_site",
+      "title": "Create Site",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/sitemgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "add-site"
+    },
+    {
+      "action": "unifi_rename_site",
+      "title": "Rename Site",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/sitemgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "update-site"
+    },
+    {
+      "action": "unifi_move_device",
+      "title": "Move Device",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/sitemgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "move-device"
+    },
+    {
+      "action": "unifi_remove_device_from_site",
+      "title": "Remove Device From Site",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/sitemgr",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "delete-device"
+    },
+    {
+      "action": "unifi_check_firmware_update",
+      "title": "Check Firmware Update",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/cmd/productinfo",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; sirkirby/unifi-mcp@920cf48; offline request contract, not live verification",
+      "command": "check-firmware-update"
+    },
+    {
+      "action": "unifi_set_client_fixed_ap",
+      "title": "Set Client Fixed Ap",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/user/{client_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_client",
+      "title": "Update Client",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/user/{client_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_set_device_ip_settings",
+      "title": "Set Device Ip Settings",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/device/{device_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_set_device_outdoor_mode",
+      "title": "Set Device Outdoor Mode",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/device/{device_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_vpn_server_alternate_address",
+      "title": "Update Vpn Server Alternate Address",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/networkconf/{config_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_mdns_settings",
+      "title": "Update Mdns Settings",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/set/setting/mdns",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_teleport_settings",
+      "title": "Update Teleport Settings",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/set/setting/teleport",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_firewall_zone",
+      "title": "Update Firewall Zone",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/firewall/zone/{zone_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_nat_rule",
+      "title": "Update Nat Rule",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/nat/{rule_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_toggle_nat_rule",
+      "title": "Toggle Nat Rule",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/nat/{rule_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_dynamic_dns",
+      "title": "Update Dynamic Dns",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dynamicdns/{entry_id}",
+      "method": "PUT",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_sites",
+      "title": "List Sites",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/api/self/sites",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_site_stats",
+      "title": "Get Site Stats",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/api/stat/sites",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_controller_status",
+      "title": "Get Controller Status",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/status",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_stats_source",
+      "title": "Get Stats Source",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/api/stats/source",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_stat_schemas",
+      "title": "List Stat Schemas",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/api/stats/schemas",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_stat_series",
+      "title": "Get Stat Series",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/api/stats/recent/series",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_active_clients",
+      "title": "List Active Clients",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/clients/active",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_clients_history",
+      "title": "List Clients History",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/clients/history",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_client_by_mac",
+      "title": "Get Client By Mac",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/user/{mac}",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_active_client_by_mac",
+      "title": "Get Active Client By Mac",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/sta/{mac}",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_known_clients",
+      "title": "List Known Clients",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/alluser",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_guests",
+      "title": "List Guests",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/guest",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_guest_authorizations",
+      "title": "Get Guest Authorizations",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/authorization",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_devices_basic",
+      "title": "List Devices Basic",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/device-basic",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_tags",
+      "title": "List Tags",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/tag",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_tag",
+      "title": "Get Tag",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/tag/{tag_id}",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_tag",
+      "title": "Create Tag",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/tag",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_tag",
+      "title": "Update Tag",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/tag/{tag_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_tag",
+      "title": "Delete Tag",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/tag/{tag_id}",
+      "method": "DELETE",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_known_rogue_aps",
+      "title": "List Known Rogue Aps",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/rogueknown",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_wlan_groups",
+      "title": "List Wlan Groups",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/list/wlangroup",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_port_forward_stats",
+      "title": "Get Port Forward Stats",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/portforward",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_dpi_summary",
+      "title": "Get Dpi Summary",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/dpi",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_country_codes",
+      "title": "List Country Codes",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/ccode",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_extensions",
+      "title": "List Extensions",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/list/extension",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_controller_update",
+      "title": "Get Controller Update",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/fwupdate/latest-version",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_ap_report",
+      "title": "Get Ap Report",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/report/{granularity}.ap",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_device_models",
+      "title": "List Device Models",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/models",
+      "method": "GET",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_guest_access",
+      "title": "Update Guest Access",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/set/setting/guest_access",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_threat_management_settings",
+      "title": "Update Threat Management Settings",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/set/setting/ips",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_client_profile",
+      "title": "Update Client Profile",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/upd/user/{client_id}",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_device_profile",
+      "title": "Update Device Profile",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/upd/device/{device_id}",
+      "method": "POST",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_country",
+      "title": "Update Site Country",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/country/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_locale",
+      "title": "Update Site Locale",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/locale/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_mgmt",
+      "title": "Update Site Mgmt",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/mgmt/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_ntp",
+      "title": "Update Site Ntp",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/ntp/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_connectivity",
+      "title": "Update Site Connectivity",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/connectivity/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_guest_access",
+      "title": "Update Site Guest Access",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/guest_access/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_site_snmp",
+      "title": "Update Site Snmp",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/setting/snmp/{setting_id}",
+      "method": "PUT",
+      "evidence": "Art-of-WiFi/UniFi-API-client@ed80728; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_dpi_apps",
+      "title": "List Dpi Apps",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dpiapp",
+      "method": "GET",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_dpi_groups",
+      "title": "List Dpi Groups",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dpigroup",
+      "method": "GET",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_dpi_app",
+      "title": "Update Dpi App",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dpiapp/{app_id}",
+      "method": "PUT",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_traffic_rules",
+      "title": "List Traffic Rules",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/trafficrules",
+      "method": "GET",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_update_traffic_rule",
+      "title": "Update Traffic Rule",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/trafficrules/{rule_id}",
+      "method": "PUT",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_speedtest_history",
+      "title": "Get Speedtest History",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/speedtest",
+      "method": "GET",
+      "evidence": "Kane610/aiounifi@ca3c27b; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_wan_configuration",
+      "title": "Get Wan Configuration",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/wan/enriched-configuration",
+      "method": "GET",
+      "evidence": "unpoller/unifi@611b7b0; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_wan_isp_status",
+      "title": "Get Wan Isp Status",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/wan/{wan_id}/isp-status",
+      "method": "GET",
+      "evidence": "unpoller/unifi@611b7b0; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_wan_balancing_status",
+      "title": "Get Wan Balancing Status",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/wan/load-balancing/status",
+      "method": "GET",
+      "evidence": "unpoller/unifi@611b7b0; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_wan_balancing_config",
+      "title": "Get Wan Balancing Config",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/wan/load-balancing/configuration",
+      "method": "GET",
+      "evidence": "unpoller/unifi@611b7b0; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_ups_devices",
+      "title": "List Ups Devices",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/ups-devices",
+      "method": "GET",
+      "evidence": "unpoller/unifi@611b7b0; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_nat_rules",
+      "title": "List Nat Rules",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/nat",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_nat_rule",
+      "title": "Create Nat Rule",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/nat",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_nat_rule",
+      "title": "Delete Nat Rule",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/nat/{rule_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_dynamic_dns",
+      "title": "List Dynamic Dns",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dynamicdns",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_dynamic_dns",
+      "title": "Create Dynamic Dns",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dynamicdns",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_dynamic_dns",
+      "title": "Delete Dynamic Dns",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/dynamicdns/{entry_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_legacy_firewall_rules",
+      "title": "List Legacy Firewall Rules",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/firewallrule",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_firewall_zone",
+      "title": "Create Firewall Zone",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/firewall/zone",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_firewall_zone",
+      "title": "Delete Firewall Zone",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/firewall/zone/{zone_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_firewall_zones_summary",
+      "title": "Get Firewall Zones Summary",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/firewall/zones",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_firewall_policy",
+      "title": "Get Firewall Policy",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/firewall-policies/{policy_id}",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_mdns_settings",
+      "title": "Get Mdns Settings",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/get/setting/mdns",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_mgmt_settings",
+      "title": "Get Mgmt Settings",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/get/setting/mgmt",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_teleport_settings",
+      "title": "Get Teleport Settings",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/get/setting/teleport",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_threat_management_settings",
+      "title": "Get Threat Management Settings",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/get/setting/ips",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_ips_categories",
+      "title": "Get Ips Categories",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/settings/ips/available-categories",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_system_log_count",
+      "title": "Get System Log Count",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/system-log/count",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_traffic_filters",
+      "title": "Get Traffic Filters",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/traffic-flows/filter-data",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_get_traffic_usage",
+      "title": "Get Traffic Usage",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/traffic",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_matter_nodes",
+      "title": "List Matter Nodes",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/matter/nodes",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_thread_networks",
+      "title": "List Thread Networks",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/thread-networks",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_list_remote_vpn_users",
+      "title": "List Remote Vpn Users",
+      "mutating": false,
+      "auth_scope": "read",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/stat/remoteuservpn",
+      "method": "GET",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_content_filter",
+      "title": "Create Content Filter",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/content-filtering/create",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_create_traffic_route",
+      "title": "Create Traffic Route",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/trafficroutes",
+      "method": "POST",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_traffic_route",
+      "title": "Delete Traffic Route",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/v2/trafficroutes/{route_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_network",
+      "title": "Delete Network",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/networkconf/{config_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
+    },
+    {
+      "action": "unifi_delete_port_forward",
+      "title": "Delete Port Forward",
+      "mutating": true,
+      "auth_scope": "admin",
+      "verified": true,
+      "runtime": true,
+      "verification_mode": "contract_ok",
+      "path": "/rest/portforward/{rule_id}",
+      "method": "DELETE",
+      "evidence": "sirkirby/unifi-mcp@920cf48; offline request contract, not live verification"
     }
-  ]
+  ],
+  "extension_count": 96
 }

@@ -28,6 +28,7 @@ fn write_original(path: &str, body: &str) -> Result<()> {
 fn validate_inventories(raw: &Value, model: &Value) -> Result<()> {
     let raw_tools = array_len(raw, "tools")?;
     let model_tools = array_len(model, "tools")?;
+    let extensions = number(model, "extension_count")?;
     let controller_endpoint_count = number(raw, "controller_endpoint_count")?;
     let meta_tool_count = number(raw, "meta_tool_count")?;
     let runtime_count = number(model, "runtime_count")?;
@@ -45,7 +46,7 @@ fn validate_inventories(raw: &Value, model: &Value) -> Result<()> {
         "model source count",
     )?;
     ensure_eq(
-        number(model, "accounted_count")?,
+        number(model, "accounted_count")? + extensions,
         model_tools,
         "model accounted count",
     )?;
@@ -56,7 +57,7 @@ fn validate_inventories(raw: &Value, model: &Value) -> Result<()> {
     )?;
     ensure_eq(
         model_tools,
-        controller_endpoint_count,
+        controller_endpoint_count + extensions,
         "controller endpoint model count",
     )?;
     ensure_eq(

@@ -57,6 +57,7 @@
       "component": "@dinglebear/runifi",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
+        "plugins/unifi/apm.yml",
         "packages/unifi-rmcp/package.json",
         {
           "type": "json",
