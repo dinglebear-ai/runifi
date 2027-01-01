@@ -8,7 +8,7 @@ use rmcp::{
         GetPromptRequestParams, GetPromptResponse, Implementation, ListPromptsResult,
         ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams,
         ReadResourceResponse, ReadResourceResult, Resource, ResourceContents, ServerCapabilities,
-        ServerInfo, Tool,
+        ServerInfo, Tool, ToolAnnotations,
     },
     service::RequestContext,
     transport::streamable_http_server::{
@@ -221,9 +221,7 @@ const SCHEMA_RESOURCE_URI: &str = "unifi://schema/mcp-tool";
 
 fn schema_resource() -> Resource {
     Resource::new(SCHEMA_RESOURCE_URI, "unifi MCP tool schemas")
-        .with_description(
-            "JSON schemas for atomic UniFi tools plus the deprecated compatibility router",
-        )
+        .with_description("JSON schemas for individual UniFi tools")
         .with_mime_type("application/json")
 }
 
@@ -250,10 +248,19 @@ fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or_else(|| ErrorData::internal_error("tool definition missing inputSchema", None))?;
+    let read_only = value
+        .pointer("/annotations/mutating")
+        .and_then(Value::as_bool)
+        == Some(false);
     Ok(Tool::new_with_raw(
         Cow::Owned(name.to_string()),
         description,
         Arc::new(input_schema),
+    )
+    .with_annotations(
+        ToolAnnotations::new()
+            .read_only(read_only)
+            .destructive(!read_only),
     ))
 }
 
@@ -328,6 +335,12 @@ fn is_validation_error(error: &anyhow::Error) -> bool {
     message.contains(" is required")
         || message.contains("unknown unifi action")
         || message.contains("invalid granularity")
+        || message.contains("must be a non-negative integer timestamp")
+        || message.contains("command argument")
+        || message.contains("command does not match")
+        || message.contains("command body must be")
+        || message.contains("invalid path parameter")
+        || message.contains("missing required guest selection filter")
         || message.contains("invalid duration")
         || message.contains("missing required path parameter")
         || message.contains("start must be less")

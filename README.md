@@ -259,15 +259,14 @@ of truth.
 
 | Family | Atomic tools | Mutating |
 |---|---:|---:|
-| `official_*` | 78 | 36 |
-| `unifi_*` | 175 | 87 |
+| `official_*` | 84 | 40 |
+| `unifi_*` | 271 | 133 |
 | Preserved convenience | 8 | 0 |
 | Hybrid aliases | 5 | 0 |
 | RF composites | 1 | 0 |
-| **Total atomic tools** | **267** | **123** |
+| **Total atomic tools** | **369** | **173** |
 
-The deprecated `unifi` compatibility router is advertised in addition to those
-267 atomic tools.
+The legacy `unifi` router accepts direct calls for compatibility but is absent from discovery.
 
 ### Common atomic tools
 

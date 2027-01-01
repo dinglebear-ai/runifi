@@ -10,11 +10,11 @@ fn internal_registry_contains_reference_count() {
         serde_json::from_str(include_str!("../data/unifi_internal_endpoint_models.json"))
             .expect("internal endpoint models should parse");
     assert_eq!(inventory["source_count"].as_u64(), Some(180));
-    assert_eq!(inventory["runtime_count"].as_u64(), Some(175));
+    assert_eq!(inventory["runtime_count"].as_u64(), Some(271));
     assert_eq!(inventory["meta_tool_count"].as_u64(), Some(5));
     assert_eq!(
         inventory["tools"].as_array().expect("tools array").len(),
-        175
+        271
     );
 
     let internal = all_capabilities()
@@ -37,7 +37,7 @@ fn internal_registry_contains_reference_count() {
         let action = tool["action"].as_str().expect("verified action");
         assert!(exposed.contains(action), "verified {action} is not exposed");
     }
-    assert_eq!(internal.len(), 184);
+    assert_eq!(internal.len(), 280);
 }
 
 #[test]

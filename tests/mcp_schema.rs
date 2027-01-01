@@ -9,7 +9,7 @@ fn tool<'a>(tools: &'a [Value], name: &str) -> &'a Value {
 }
 
 #[test]
-fn schema_exposes_atomic_tools_and_compatibility_router() {
+fn schema_exposes_only_atomic_tools() {
     let tools = tool_definitions();
 
     for name in [
@@ -24,14 +24,8 @@ fn schema_exposes_atomic_tools_and_compatibility_router() {
         tool(&tools, name);
     }
 
-    let router = tool(&tools, "unifi");
-    assert!(
-        router["description"]
-            .as_str()
-            .expect("router description")
-            .to_ascii_lowercase()
-            .contains("deprecated")
-    );
+    assert!(tools.iter().all(|t| t["name"] != "unifi"));
+    assert_eq!(tools.len(), unifi::capabilities::all_capabilities().len());
 }
 
 #[test]
@@ -99,7 +93,47 @@ fn official_atomic_schema_exposes_path_parameters_directly() {
     assert!(properties.contains_key("networkId"));
     assert!(properties.contains_key("query"));
     assert!(
-        required.iter().any(|value| value == "siteId")
+        !required.iter().any(|value| value == "siteId")
             && required.iter().any(|value| value == "networkId")
+    );
+}
+
+#[test]
+fn every_atomic_tool_has_a_unique_name_and_matching_permissions() {
+    use unifi::capabilities::{AuthScope, find_capability};
+    let tools = tool_definitions();
+    let mut seen = std::collections::HashSet::new();
+    for def in &tools {
+        let name = def["name"].as_str().unwrap();
+        assert!(seen.insert(name), "{name}");
+        assert!(name.len() <= 64, "{name}");
+        let cap = find_capability(name).unwrap();
+        assert_eq!(def["annotations"]["auth_scope"], cap.auth_scope.as_str());
+        if cap.mutating {
+            assert_eq!(cap.auth_scope, AuthScope::Admin);
+            assert_ne!(cap.method.as_deref(), Some("GET"), "{name}");
+        }
+        let schema = &def["inputSchema"];
+        assert_eq!(schema["type"], "object");
+        for key in schema["required"].as_array().into_iter().flatten() {
+            assert!(
+                schema["properties"].get(key.as_str().unwrap()).is_some(),
+                "{name}: {key}"
+            );
+        }
+    }
+    assert_eq!(seen.len(), 369);
+    assert_eq!(
+        tool(&tools, "official_list_clients")["inputSchema"]["properties"]["query"]["properties"]["limit"]
+            ["maximum"],
+        200
+    );
+    assert_eq!(
+        tool(&tools, "unifi_block_client")["inputSchema"]["required"],
+        serde_json::json!(["mac"])
+    );
+    assert_eq!(
+        tool(&tools, "unifi_power_cycle_port")["inputSchema"]["properties"]["port_idx"]["type"],
+        "integer"
     );
 }

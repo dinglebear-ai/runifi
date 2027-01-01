@@ -20,9 +20,12 @@ fn all_upstream_reference_actions_are_accounted_for() {
         models["source_count"].as_u64(),
         Some(raw_tools.len() as u64)
     );
-    assert_eq!(models["accounted_count"].as_u64(), Some(tools.len() as u64));
+    assert_eq!(models["accounted_count"].as_u64(), Some(175));
     assert_eq!(raw_tools.len(), 180);
-    assert_eq!(tools.len(), 175);
+    assert_eq!(
+        tools.len(),
+        175 + models["extension_count"].as_u64().unwrap() as usize
+    );
     assert_eq!(models["meta_tool_count"].as_u64(), Some(5));
 
     let model_actions = tools

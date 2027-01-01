@@ -7,7 +7,7 @@ deprecated compatibility router.
 
 > **Not read-only.** An earlier version of this file described this as a
 > "read-only REST bridge". That has not been true since the generated action
-> registry landed: 123 of the 267 capabilities are mutating and require
+> registry landed: 173 of the 369 capabilities are mutating and require
 > `unifi:admin`.
 
 ## Repo Facts
@@ -19,14 +19,14 @@ deprecated compatibility router.
 | Cargo workspace | 3 members: `.` (root), `crates/unifi`, `xtask` |
 | Root package | `unifi-rmcp` (edition 2024) |
 | Binary / CLI | `runifi` |
-| MCP tools | 267 atomic capability tools + deprecated `unifi` compatibility router |
+| MCP tools | 369 atomic capability tools + deprecated `unifi` compatibility router |
 | Service port | **40030** |
 | MSRV | 1.97.1 |
 | npm package | `@dinglebear/runifi` (`packages/unifi-rmcp/`) |
 
 All three members inherit edition 2024, Rust 1.97.1, package metadata, shared
 dependencies, and the workspace lint policy. `rmcp` is exactly pinned to
-`=3.0.0-beta.2`, matching `Cargo.lock`; do not replace it with a caret range.
+`=3.1.0`, matching `Cargo.lock`; do not replace it with a caret range.
 
 `lab-auth` is a pinned git dependency on `dinglebear-ai/labby` (rev
 `87cec32`), already repointed off the dead `jmagar/lab.git` URL.
@@ -67,7 +67,7 @@ crates/unifi/                 # unifi — reusable core (no MCP/CLI types)
   api.rs, api/{official,internal,path}.rs   Path families + ApiSourceFamily
   actions.rs, actions/{official,internal,hybrid,rf,rf_normalize}.rs   Request routing + RF composite
   capabilities.rs             Capability, AuthScope, all_capabilities(), find_capability()
-  capabilities/official_network.rs   Parses data/unifi_official_network_v10_3_58.json
+  capabilities/official_network.rs   Parses data/unifi_official_network_v11_1_69.json
   capabilities/internal_network.rs   Parses data/unifi_internal_endpoint_models.json + legacy/hybrid
 
 xtask/                        # dev tooling (edition 2024)
@@ -82,16 +82,16 @@ Capabilities are **generated at build time from JSON inventories in `data/`**
 plus a small set of deliberate convenience/composite capabilities.
 `all_capabilities()` is the single source of truth. Each runtime capability is
 projected into its own atomic MCP tool; the deprecated `unifi` router is
-additional compatibility surface.
+callable but omitted from discovery.
 
 | Family | Count | Source | Path base |
 |---|---:|---|---|
-| `official_*` | 78 (36 mutating) | `data/unifi_official_network_v10_3_58.json` | `/proxy/network/integration/v1` |
-| `unifi_*` | 175 (87 mutating) | `data/unifi_internal_endpoint_models.json` (`runtime: true` only) | `/proxy/network/api/s/{site}`, `/proxy/network/v2/api/site/{site}` |
+| `official_*` | 84 (40 mutating) | `data/unifi_official_network_v11_1_69.json` | `/proxy/network/integration/v1` |
+| `unifi_*` | 271 (133 mutating) | `data/unifi_internal_endpoint_models.json` (`runtime: true` only) | `/proxy/network/api/s/{site}`, `/proxy/network/v2/api/site/{site}` |
 | Legacy convenience | 8 (read-only) | hardcoded in `internal_network.rs` | internal paths |
 | Hybrid aliases | 5 | hardcoded in `internal_network.rs` | resolves to official or internal |
 | RF composites | 1 | hardcoded in `internal_network.rs` | multiple internal endpoints |
-| **Total atomic tools** | **267** | | |
+| **Total atomic tools** | **369** | | |
 
 `get_client_rf_history` is the first RF composite. It correlates current
 `/stat/sta` client state, historical `/stat/report/{granularity}.user`
@@ -119,7 +119,7 @@ Generated actions come from the `data/` inventories, so most additions are
 data changes, not code changes:
 
 1. **Generated action** — add/regenerate the entry in the relevant `data/`
-   JSON (`cargo run -p xtask -- official-api` / `internal-reference`), then
+   JSON (`cargo run -p xtask -- refresh-official-api` / `refresh-internal-reference`), then
    run `cargo run -p xtask -- verify-api-endpoints --mode contract`.
    Registration, scope, and the MCP schema enum follow automatically.
 2. **Hybrid alias** — add to `official_target()` and `internal_target()` in

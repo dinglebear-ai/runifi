@@ -4,9 +4,9 @@ use serde::Serialize;
 
 const BASE: &str = "https://developer.ui.com";
 const SERVICE: &str = "network";
-const VERSION: &str = "v10.3.58";
-const SEED: &str = "https://developer.ui.com/network/v10.3.58/getnetworksoverviewpage";
-const OUTPUT: &str = "data/unifi_official_network_v10_3_58.json";
+const VERSION: &str = "v11.1.69";
+const SEED: &str = "https://developer.ui.com/network/v11.1.69/getnetworksoverviewpage";
+const OUTPUT: &str = "data/unifi_official_network_v11_1_69.json";
 
 #[derive(Debug, Serialize)]
 struct Operation {
@@ -27,10 +27,14 @@ struct Inventory {
 }
 
 pub fn refresh() -> Result<()> {
-    let operations = fetch_from_raw_openapi().or_else(|_| fetch_from_docs_payload())?;
-    if operations.len() != 78 {
+    // The raw spec omits the five documented Site Manager connector routes.
+    let operations = match fetch_from_raw_openapi() {
+        Ok(ops) if ops.len() == 84 => ops,
+        _ => fetch_from_docs_payload()?,
+    };
+    if operations.len() != 84 {
         bail!(
-            "expected 78 official Network operations for {VERSION}, got {}",
+            "expected 84 official Network operations for {VERSION}, got {}",
             operations.len()
         );
     }
@@ -51,9 +55,9 @@ pub fn refresh() -> Result<()> {
 
 fn fetch_from_raw_openapi() -> Result<Vec<Operation>> {
     let candidates = [
-        "https://developer.ui.com/network/v10.3.58/openapi.json",
-        "https://developer.ui.com/network/v10.3.58/openapi",
-        "https://developer.ui.com/api/network/v10.3.58/openapi.json",
+        "https://developer.ui.com/network/v11.1.69/openapi.json",
+        "https://developer.ui.com/network/v11.1.69/openapi",
+        "https://developer.ui.com/api/network/v11.1.69/openapi.json",
     ];
 
     for url in candidates {
@@ -121,9 +125,10 @@ fn operations_from_openapi_json(
 }
 
 fn fetch_from_docs_payload() -> Result<Vec<Operation>> {
-    let seed_html = reqwest::blocking::get(SEED)?.text()?;
+    let client = reqwest::blocking::Client::new();
+    let seed_html = client.get(SEED).send()?.error_for_status()?.text()?;
     let doc_re =
-        Regex::new(r#"\\"path\\":\\"(/network/v10\.3\.58/[^\\"]+)\\",\\"method\\":\\"[A-Z]+\\""#)?;
+        Regex::new(r#"\\"path\\":\\"(/network/v11\.1\.69/[^\\"]+)\\",\\"method\\":\\"[A-Z]+\\""#)?;
     let op_re = Regex::new(
         r#"\\"(?P<path>/(?:v1|ea)/[^\\"]+)\\",\\"method\\":\\"(?P<method>[A-Z]+)\\",\\"operationId\\":\\"(?P<operation_id>[^\\"]+)\\",\\"summary\\":\\"(?P<summary>[^\\"]+)"#,
     )?;
@@ -138,7 +143,7 @@ fn fetch_from_docs_payload() -> Result<Vec<Operation>> {
     let mut operations = Vec::new();
     for doc_path in doc_paths {
         let doc_url = format!("{BASE}{doc_path}");
-        let html = reqwest::blocking::get(&doc_url)?.text()?;
+        let html = client.get(&doc_url).send()?.error_for_status()?.text()?;
         let caps = op_re
             .captures(&html)
             .with_context(|| format!("no operation found in {doc_url}"))?;

@@ -66,25 +66,20 @@ async fn execute_generic(
         &mut path,
         &mut effective_params,
     );
+    if let Some(cmd) = crate::capabilities::internal_network::command(&capability.action) {
+        apply_command(cmd, &mut effective_params)?;
+    } else if capability.mutating
+        && matches!(method, Method::POST | Method::PUT | Method::PATCH)
+        && !effective_params
+            .get("body")
+            .and_then(Value::as_object)
+            .is_some_and(|b| !b.is_empty())
+    {
+        bail!("a nonempty body is required for {}", capability.action);
+    }
     let path = path::substitute_path(path, params, &[])?;
     let api = InternalNetworkApi::new(&cfg.url, &cfg.site, cfg.legacy);
-    let full_path = if path == "/api/self" {
-        if cfg.legacy {
-            path
-        } else {
-            "/proxy/network/api/self".to_string()
-        }
-    } else if path.starts_with("/api/") {
-        if cfg.legacy {
-            path
-        } else {
-            format!("/proxy/network{path}")
-        }
-    } else if let Some(suffix) = path.strip_prefix("/v2/") {
-        api.v2_site_path(suffix.trim_start_matches("api/site/{site}/"))
-    } else {
-        api.v1_site_path(&path)
-    };
+    let full_path = api.resolve(&path);
     let mut value = http::request_json(
         cfg,
         method,
@@ -97,6 +92,54 @@ async fn execute_generic(
         retain_security_events(&mut value);
     }
     Ok(value)
+}
+
+fn apply_command(cmd: &str, params: &mut Value) -> Result<()> {
+    let args = params
+        .as_object_mut()
+        .context("command arguments must be an object")?;
+    let mut body = match args.remove("body") {
+        Some(Value::Object(body)) => body,
+        None => serde_json::Map::new(),
+        _ => bail!("command body must be an object"),
+    };
+    if body.get("cmd").is_some_and(|value| value != cmd) {
+        bail!("command does not match the selected action");
+    }
+    if args
+        .get("query")
+        .and_then(Value::as_object)
+        .is_some_and(|q| q.contains_key("cmd"))
+    {
+        bail!("unexpected command argument: cmd");
+    }
+    for (key, value) in args.iter().filter(|(key, _)| key.as_str() != "query") {
+        if !crate::capabilities::internal_network::command_fields(cmd).contains(&key.as_str())
+            || body.insert(key.clone(), value.clone()).is_some()
+        {
+            bail!("unexpected or duplicate command argument: {key}");
+        }
+    }
+    for field in crate::capabilities::internal_network::command_fields(cmd) {
+        let Some(value) = body.get(*field) else {
+            bail!("missing command argument: {field}")
+        };
+        let valid = match *field {
+            "macs" => value.as_array().is_some_and(|v| {
+                !v.is_empty()
+                    && v.iter()
+                        .all(|m| m.as_str().is_some_and(|s| !s.trim().is_empty()))
+            }),
+            "minutes" | "port_idx" | "expire" => value.as_u64().is_some_and(|n| n > 0),
+            _ => value.as_str().is_some_and(|v| !v.trim().is_empty()),
+        };
+        if !valid {
+            bail!("invalid command argument: {field}")
+        }
+    }
+    body.insert("cmd".into(), json!(cmd));
+    args.insert("body".into(), Value::Object(body));
+    Ok(())
 }
 
 fn normalize_internal_request(
@@ -128,7 +171,11 @@ fn normalize_internal_request(
         "unifi_get_client_sessions" => {
             ensure_body(params, default_session_body());
         }
-        "unifi_get_alerts"
+        "unifi_list_known_clients"
+        | "unifi_list_guests"
+        | "unifi_get_guest_authorizations"
+        | "unifi_get_system_log_count"
+        | "unifi_get_alerts"
         | "unifi_get_event_types"
         | "unifi_get_traffic_flows"
         | "unifi_list_alarms"

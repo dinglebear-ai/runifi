@@ -18,26 +18,42 @@ struct Tool {
     runtime: bool,
     auth_scope: String,
     verification_mode: String,
+    command: Option<String>,
+}
+
+fn inventory() -> &'static Inventory {
+    static CATALOG: std::sync::OnceLock<Inventory> = std::sync::OnceLock::new();
+    CATALOG.get_or_init(|| {
+        serde_json::from_str(include_str!(
+            "../../../../data/unifi_internal_endpoint_models.json"
+        ))
+        .expect("internal UniFi endpoint models should be valid JSON")
+    })
+}
+
+pub fn command(action: &str) -> Option<&'static str> {
+    inventory()
+        .tools
+        .iter()
+        .find(|t| t.action == action)?
+        .command
+        .as_deref()
 }
 
 pub fn capabilities() -> Vec<Capability> {
-    let inventory: Inventory = serde_json::from_str(include_str!(
-        "../../../../data/unifi_internal_endpoint_models.json"
-    ))
-    .expect("internal UniFi endpoint models should be valid JSON");
-    let mut caps = inventory
+    let mut caps = inventory()
         .tools
-        .into_iter()
+        .iter()
         .filter(|tool| tool.runtime)
         .map(|tool| Capability {
-            action: tool.action,
-            title: tool.title,
+            action: tool.action.clone(),
+            title: tool.title.clone(),
             source: ApiSourceFamily::Internal,
-            method: Some(tool.method),
-            path: Some(tool.path),
+            method: Some(tool.method.clone()),
+            path: Some(tool.path.clone()),
             mutating: tool.mutating,
             auth_scope: auth_scope(&tool.auth_scope),
-            verification_mode: Some(tool.verification_mode),
+            verification_mode: Some(tool.verification_mode.clone()),
         })
         .collect::<Vec<_>>();
     caps.extend([
@@ -103,5 +119,24 @@ fn auth_scope(scope: &str) -> AuthScope {
         "read" => AuthScope::Read,
         "admin" => AuthScope::Admin,
         other => panic!("unknown internal auth_scope {other}"),
+    }
+}
+
+pub fn command_fields(cmd: &str) -> &'static [&'static str] {
+    match cmd {
+        "forget-sta" => &["macs"],
+        "move-device" => &["mac", "site"],
+        "add-site" | "update-site" => &["desc"],
+        "delete-backup" => &["filename"],
+        "authorize-guest" => &["mac", "minutes"],
+        "power-cycle" => &["mac", "port_idx"],
+        "archive-alarm" | "delete-voucher" | "extend" => &["_id"],
+        "create-voucher" => &["expire"],
+        "archive-all-alarms"
+        | "check-firmware-update"
+        | "unset-rollupgrade"
+        | "backup"
+        | "list-backups" => &[],
+        _ => &["mac"],
     }
 }

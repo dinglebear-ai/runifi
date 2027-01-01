@@ -17,7 +17,7 @@ pub fn tool_definitions() -> Vec<Value> {
             .unwrap_or_default()
             .cmp(right["name"].as_str().unwrap_or_default())
     });
-    tools.push(compatibility_router_definition(capabilities));
+
     tools
 }
 
@@ -38,11 +38,14 @@ fn atomic_tool_definition(capability: &Capability) -> Value {
 }
 
 fn atomic_description(capability: &Capability) -> String {
-    let access = if capability.mutating {
-        "Mutating operation; requires UniFi admin authorization."
-    } else {
-        "Read-only operation."
-    };
+    let access =
+        if !capability.mutating && capability.auth_scope == unifi::capabilities::AuthScope::Admin {
+            "Read-only operation; requires UniFi admin authorization."
+        } else if capability.mutating {
+            "Mutating operation; requires UniFi admin authorization."
+        } else {
+            "Read-only operation."
+        };
     match (capability.method.as_deref(), capability.path.as_deref()) {
         (Some(method), Some(path)) => format!(
             "{} Atomic UniFi {} operation: {method} {path}. {access}",
@@ -208,6 +211,21 @@ fn hybrid_schema() -> Value {
 }
 
 fn generated_schema(capability: &Capability) -> Value {
+    if capability.source == ApiSourceFamily::Official {
+        static INPUTS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+        let inputs = INPUTS.get_or_init(|| {
+            serde_json::from_str(include_str!("../../data/network_inputs.json"))
+                .expect("valid Network input schemas")
+        });
+        let key = format!(
+            "{} {}",
+            capability.method.as_deref().unwrap_or_default(),
+            capability.path.as_deref().unwrap_or_default()
+        );
+        if let Some(schema) = inputs.get(&key) {
+            return schema.clone();
+        }
+    }
     let mut properties = Map::new();
     let mut required = Vec::new();
 
@@ -218,21 +236,48 @@ fn generated_schema(capability: &Capability) -> Value {
         }
     }
 
-    properties.insert(
-        "query".to_string(),
-        json!({
-            "type": "object",
-            "description": "Optional query parameters forwarded to the UniFi endpoint."
-        }),
-    );
-    if capability.method.as_deref() != Some("GET") {
-        properties.insert(
-            "body".to_string(),
-            json!({
-                "type": "object",
-                "description": "JSON request body forwarded to the UniFi endpoint."
-            }),
-        );
+    if let Some(cmd) = unifi::capabilities::internal_network::command(&capability.action) {
+        for field in unifi::capabilities::internal_network::command_fields(cmd) {
+            let shape = match *field {
+                "macs" => {
+                    json!({"type":"array","items":{"type":"string","minLength":1},"minItems":1})
+                }
+                "port_idx" | "expire" | "minutes" => json!({"type":"integer","minimum":1}),
+                _ => json!({"type":"string","minLength":1}),
+            };
+            properties.insert(field.to_string(), shape);
+            required.push(json!(field));
+        }
+        properties.insert("body".into(), json!({"type":"object","description":"Optional controller-specific arguments. The command is fixed by this tool."}));
+    } else {
+        let path = capability.path.as_deref().unwrap_or_default();
+        let query = match path {
+            "/v2/clients/active" => {
+                json!({"include_traffic_usage":{"type":"boolean"},"include_unifi_devices":{"type":"boolean"}})
+            }
+            "/v2/clients/history" => {
+                json!({"within_hours":{"type":"integer","minimum":0},"only_non_blocked":{"type":"boolean"},"include_unifi_devices":{"type":"boolean"}})
+            }
+            "/v2/traffic" => {
+                json!({"start":{"type":"integer"},"end":{"type":"integer"},"includeTrafficUsage":{"type":"boolean"},"includeUnidentified":{"type":"boolean"}})
+            }
+            "/v2/aggregated-dashboard" => json!({"historySeconds":{"type":"integer","minimum":0}}),
+            "/v2/settings/ips/available-categories" => {
+                json!({"memoryOptimized":{"type":"boolean"}})
+            }
+            _ => json!({}),
+        };
+        properties.insert("query".into(), json!({"type":"object","properties":query,"description":"Optional controller query parameters."}));
+        if capability.method.as_deref() != Some("GET") {
+            let mut body = internal_body(capability);
+            if capability.mutating
+                && matches!(capability.method.as_deref(), Some("POST" | "PUT" | "PATCH"))
+            {
+                required.push(json!("body"));
+                body["minProperties"] = json!(1);
+            }
+            properties.insert("body".into(), body);
+        }
     }
 
     let mut schema = Map::new();
@@ -243,6 +288,70 @@ fn generated_schema(capability: &Capability) -> Value {
     }
     schema.insert("additionalProperties".to_string(), Value::Bool(false));
     Value::Object(schema)
+}
+
+fn internal_body(capability: &Capability) -> Value {
+    let path = capability.path.as_deref().unwrap_or_default();
+    let fields = match path {
+        "/stat/alluser" | "/stat/guest" => json!({"within":{"type":"integer","minimum":0}}),
+        p if p.starts_with("/stat/report/")
+            || p == "/stat/session"
+            || p == "/stat/authorization" =>
+        {
+            json!({"start":{"type":"integer"},"end":{"type":"integer"},"attrs":{"type":"array","items":{"type":"string"}},"mac":{"type":"string"}})
+        }
+        "/rest/user/{client_id}" | "/upd/user/{client_id}" => {
+            json!({"name":{"type":"string"},"note":{"type":"string"},"fixed_ip":{"type":"string"},"use_fixedip":{"type":"boolean"},"usergroup_id":{"type":"string"},"fixed_ap_enabled":{"type":"boolean"},"fixed_ap_mac":{"type":"string"}})
+        }
+        "/rest/device/{device_id}" | "/upd/device/{device_id}" => {
+            json!({"name":{"type":"string"},"disabled":{"type":"boolean"},"outlet_overrides":{"type":"array","items":{"type":"object"}},"port_overrides":{"type":"array","items":{"type":"object"}},"radio_table":{"type":"array","items":{"type":"object"}}})
+        }
+        "/v2/firewall-policies/batch-reorder" => {
+            json!({"source_zone_id":{"type":"string"},"destination_zone_id":{"type":"string"},"before_predefined_ids":{"type":"array","items":{"type":"string"}},"after_predefined_ids":{"type":"array","items":{"type":"string"}}})
+        }
+        "/rest/networkconf" | "/rest/networkconf/{config_id}" => {
+            json!({"name":{"type":"string"},"purpose":{"type":"string"},"enabled":{"type":"boolean"},"vlan":{"type":"integer"},"ip_subnet":{"type":"string"}})
+        }
+        "/rest/tag" | "/rest/tag/{tag_id}" => {
+            json!({"name":{"type":"string"},"member_table":{"type":"array","items":{"type":"string"}}})
+        }
+        "/rest/dynamicdns" | "/rest/dynamicdns/{entry_id}" => {
+            json!({"service":{"type":"string"},"host_name":{"type":"string"},"interface":{"type":"string"},"enabled":{"type":"boolean"}})
+        }
+        "/rest/firewallgroup" | "/rest/firewallgroup/{group_id}" => {
+            json!({"name":{"type":"string"},"group_type":{"type":"string"},"group_members":{"type":"array","items":{"type":"string"}}})
+        }
+        "/rest/portforward" | "/rest/portforward/{rule_id}" => {
+            json!({"name":{"type":"string"},"enabled":{"type":"boolean"},"proto":{"type":"string"},"dst_port":{"type":"string"},"fwd":{"type":"string"},"fwd_port":{"type":"string"}})
+        }
+        "/rest/wlanconf" | "/rest/wlanconf/{wlan_id}" => {
+            json!({"name":{"type":"string"},"enabled":{"type":"boolean"},"is_guest":{"type":"boolean"},"networkconf_id":{"type":"string"},"hide_ssid":{"type":"boolean"},"wlan_bands":{"type":"array","items":{"type":"string"}}})
+        }
+        "/rest/usergroup" | "/rest/usergroup/{group_id}" => {
+            json!({"name":{"type":"string"},"qos_rate_max_down":{"type":"integer"},"qos_rate_max_up":{"type":"integer"}})
+        }
+        "/v2/apgroups" | "/v2/apgroups/{group_id}" => {
+            json!({"name":{"type":"string"},"device_macs":{"type":"array","items":{"type":"string"}}})
+        }
+        "/v2/static-dns" | "/v2/static-dns/{record_id}" => {
+            json!({"key":{"type":"string"},"value":{"type":"string"},"record_type":{"type":"string"},"ttl":{"type":"integer","minimum":0},"enabled":{"type":"boolean"}})
+        }
+        "/v2/system-log/all" | "/v2/system-log/count" | "/v2/system-log/critical" => {
+            json!({"timestampFrom":{"type":"integer"},"timestampTo":{"type":"integer"},"pageNumber":{"type":"integer"},"pageSize":{"type":"integer"}})
+        }
+        "/v2/firewall-policies" | "/v2/firewall-policies/{policy_id}" => {
+            json!({"name":{"type":"string"},"enabled":{"type":"boolean"},"source":{"type":"object"},"destination":{"type":"object"},"action":{"type":"string"}})
+        }
+        p if p.starts_with("/stat/")
+            || p.starts_with("/set/setting/")
+            || p.starts_with("/rest/setting/")
+            || p.starts_with("/v1/connector/") =>
+        {
+            json!({})
+        }
+        _ => json!({"name":{"type":"string"},"enabled":{"type":"boolean"}}),
+    };
+    json!({"type":"object","properties":fields,"description":format!("{}: controller JSON fields; for updates supply the complete configuration required by this firmware.",capability.title)})
 }
 
 fn path_parameters(path: &str) -> Vec<String> {
@@ -270,45 +379,7 @@ fn path_parameters(path: &str) -> Vec<String> {
 fn path_parameter_schema(name: &str) -> Value {
     json!({
         "description": format!("Required path parameter: {name}."),
-        "oneOf": [
-            {"type": "string"},
-            {"type": "integer"},
-            {"type": "boolean"}
-        ]
-    })
-}
-
-fn compatibility_router_definition(capabilities: &[Capability]) -> Value {
-    let mut actions = capabilities
-        .iter()
-        .map(|capability| capability.action.clone())
-        .collect::<Vec<_>>();
-    actions.push("help".to_string());
-    actions.sort();
-    actions.dedup();
-
-    json!({
-        "name": "unifi",
-        "description": "Deprecated compatibility router. Prefer the atomic UniFi MCP tools; this action-dispatched surface will be removed after consumers migrate.",
-        "annotations": {
-            "deprecated": true
-        },
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "description": "Legacy operation selector.",
-                    "enum": actions
-                },
-                "params": {
-                    "type": "object",
-                    "description": "Legacy action-specific parameters."
-                }
-            },
-            "required": ["action"],
-            "additionalProperties": false
-        }
+        "type": "string", "minLength": 1
     })
 }
 

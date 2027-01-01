@@ -27,6 +27,14 @@ pub async fn execute(cfg: &UnifiConfig, capability: &Capability, params: &Value)
         .context("invalid official HTTP method")?;
     let mut effective_params = params.clone();
     normalize_official_request(capability.action.as_str(), &mut effective_params);
+    if capability.action == "official_unauthorize_guests"
+        && !effective_params
+            .pointer("/query/filter")
+            .and_then(Value::as_str)
+            .is_some_and(|s| !s.trim().is_empty())
+    {
+        bail!("missing required guest selection filter");
+    }
     populate_default_site_id(cfg, path_template, &mut effective_params).await?;
     let path = path::substitute_path(path_template, &effective_params, CONNECTOR_PREFIXES)?;
     let api = OfficialNetworkApi::new(&cfg.url);

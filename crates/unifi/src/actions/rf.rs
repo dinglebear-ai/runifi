@@ -43,19 +43,94 @@ const EVENT_PAGE_SIZE: u64 = 100;
 const MAX_EVENT_PAGES: u64 = 100;
 
 pub async fn execute_client_stats(cfg: &UnifiConfig, params: &Value) -> Result<Value> {
+    let (params, query) = normalize_stats_params(params)?;
     let selector = params
         .get("client_id")
-        .or_else(|| params.get("client_mac"))
-        .or_else(|| params.get("ip"))
         .and_then(Value::as_str)
-        .filter(|value| !value.trim().is_empty())
         .ok_or_else(|| anyhow::anyhow!("client_id is required"))?;
-
-    let range = TimeRange::from_params(params, DurationPreset::Hourly)?;
-    let granularity = resolve_granularity(params, &range, Some("hourly"))?;
+    let range = TimeRange::from_params(&params, DurationPreset::Hourly)?;
+    let granularity = resolve_granularity(&params, &range, Some("hourly"))?;
     let mac = resolve_client_mac(cfg, selector).await?;
+    client_report(
+        cfg,
+        &mac,
+        granularity,
+        &range,
+        params.get("attrs"),
+        query.as_ref(),
+    )
+    .await
+}
 
-    client_report(cfg, &mac, granularity, &range).await
+/// Promote known legacy body/query report fields into the typed report inputs.
+/// Preserve other legacy query options and reject conflicting input locations.
+fn normalize_stats_params(params: &Value) -> Result<(Value, Option<Value>)> {
+    let mut normalized = params
+        .as_object()
+        .cloned()
+        .ok_or_else(|| anyhow::anyhow!("client stats arguments must be an object"))?;
+    let mut query = None;
+    for source in ["body", "query"] {
+        if let Some(value) = normalized.remove(source) {
+            let mut fields = value
+                .as_object()
+                .cloned()
+                .ok_or_else(|| anyhow::anyhow!("{source} must be a JSON object"))?;
+            for key in [
+                "mac",
+                "client_id",
+                "client_mac",
+                "ip",
+                "attrs",
+                "start",
+                "end",
+                "duration",
+                "granularity",
+            ] {
+                if let Some(value) = fields.remove(key) {
+                    if normalized.contains_key(key) {
+                        bail!("duplicate client statistics argument: {key}");
+                    }
+                    normalized.insert(key.into(), value);
+                }
+            }
+            if source == "query" {
+                if !fields.is_empty() {
+                    query = Some(Value::Object(fields));
+                }
+            } else if !fields.is_empty() {
+                bail!("unknown legacy client statistics body fields");
+            }
+        }
+    }
+    let mut selector = None;
+    for key in ["client_id", "client_mac", "ip", "mac"] {
+        if let Some(value) = normalized.remove(key) {
+            let value = value
+                .as_str()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| anyhow::anyhow!("invalid client selector: {key}"))?;
+            if selector.replace(Value::String(value.into())).is_some() {
+                bail!("provide only one client selector");
+            }
+        }
+    }
+    if let Some(selector) = selector {
+        normalized.insert("client_id".into(), selector);
+    }
+    if let Some(attrs) = normalized.get("attrs") {
+        let valid = attrs.as_array().is_some_and(|items| {
+            !items.is_empty()
+                && items
+                    .iter()
+                    .all(|item| item.as_str().is_some_and(|s| !s.trim().is_empty()))
+        });
+        if !valid {
+            bail!("attrs must be a nonempty array of attribute names");
+        }
+    }
+    Ok((Value::Object(normalized), query))
 }
 
 pub async fn execute_client_wifi_details(cfg: &UnifiConfig, params: &Value) -> Result<Value> {
@@ -120,7 +195,7 @@ pub async fn execute_client_rf_history(cfg: &UnifiConfig, params: &Value) -> Res
     let ap_mac = requested_ap_mac.or(current_ap_mac);
 
     let mut warnings = Vec::new();
-    let history = client_report(cfg, &mac, granularity, &range).await?;
+    let history = client_report(cfg, &mac, granularity, &range, None, None).await?;
     let mut timeline = normalize_client_samples(&history, granularity);
 
     match client_events(cfg, &mac, ip.as_deref(), &range).await {
@@ -173,16 +248,18 @@ async fn client_report(
     mac: &str,
     granularity: &str,
     range: &TimeRange,
+    attrs: Option<&Value>,
+    query: Option<&Value>,
 ) -> Result<Value> {
     let api = InternalNetworkApi::new(&cfg.url, &cfg.site, cfg.legacy);
     let path = api.v1_site_path(&format!("stat/report/{granularity}.user"));
     let body = json!({
-        "attrs": CLIENT_REPORT_ATTRS,
+        "attrs": attrs.cloned().unwrap_or_else(|| json!(CLIENT_REPORT_ATTRS)),
         "mac": normalize_mac(mac),
         "start": range.start,
         "end": range.end,
     });
-    http::request_json(cfg, Method::POST, &path, None, Some(&body)).await
+    http::request_json(cfg, Method::POST, &path, query, Some(&body)).await
 }
 
 async fn client_events(
@@ -319,7 +396,12 @@ impl TimeRange {
     fn from_params(params: &Value, default: DurationPreset) -> Result<Self> {
         let end = params
             .get("end")
-            .and_then(timestamp_value)
+            .map(|value| {
+                timestamp_value(value).ok_or_else(|| {
+                    anyhow::anyhow!("end must be a non-negative integer timestamp in milliseconds")
+                })
+            })
+            .transpose()?
             .unwrap_or_else(now_millis);
         let duration = params
             .get("duration")
@@ -329,7 +411,14 @@ impl TimeRange {
             .unwrap_or_else(|| default.millis());
         let start = params
             .get("start")
-            .and_then(timestamp_value)
+            .map(|value| {
+                timestamp_value(value).ok_or_else(|| {
+                    anyhow::anyhow!(
+                        "start must be a non-negative integer timestamp in milliseconds"
+                    )
+                })
+            })
+            .transpose()?
             .unwrap_or_else(|| end.saturating_sub(duration));
 
         if start > end {
@@ -362,3 +451,7 @@ fn now_millis() -> u64 {
         .map(|duration| duration.as_millis() as u64)
         .unwrap_or(0)
 }
+
+#[cfg(test)]
+#[path = "rf_tests.rs"]
+mod tests;

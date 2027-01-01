@@ -1,19 +1,28 @@
 use serde_json::{Map, Value, json};
 
 pub(super) fn find_client(value: &Value, selector: &str) -> Option<Value> {
-    let selector_lower = selector.to_ascii_lowercase();
+    let selector = selector.trim();
+    let mut last_ip_match = None;
     let selector_mac = looks_like_mac(selector).then(|| normalize_mac(selector));
-    extract_rows(value).into_iter().find(|client| {
+    for client in extract_rows(value) {
         let mac_match = client
             .get("mac")
             .and_then(Value::as_str)
             .is_some_and(|mac| selector_mac.as_deref() == Some(normalize_mac(mac).as_str()));
-        let text_match = ["_id", "ip", "last_ip"]
+        let text_match = ["_id", "ip"]
             .into_iter()
             .filter_map(|key| client.get(key).and_then(Value::as_str))
-            .any(|value| value.to_ascii_lowercase() == selector_lower);
-        mac_match || text_match
-    })
+            .any(|value| value.eq_ignore_ascii_case(selector));
+        if mac_match || text_match {
+            return Some(client);
+        }
+        if last_ip_match.is_none()
+            && client.get("last_ip").and_then(Value::as_str) == Some(selector)
+        {
+            last_ip_match = Some(client);
+        }
+    }
+    last_ip_match
 }
 
 pub(super) fn find_device(value: &Value, mac: &str) -> Option<Value> {
@@ -181,15 +190,22 @@ pub(super) fn normalize_ap_context(device: &Value, client: Option<&Value>) -> Va
         .get("radio_table_stats")
         .and_then(Value::as_array)
         .and_then(|items| {
-            items.iter().find(|item| {
-                let channel_match = channel.is_some_and(|expected| {
-                    integer_field(item, "channel").is_some_and(|actual| actual == expected)
-                });
-                let radio_match = radio.is_some_and(|expected| {
-                    item.get("radio").and_then(Value::as_str) == Some(expected)
-                });
-                channel_match || radio_match
-            })
+            // Channel numbers overlap between bands. Prefer a full match and
+            // only use partial data when the other field is unavailable.
+            items
+                .iter()
+                .filter_map(|item| {
+                    let channels = channel.zip(integer_field(item, "channel"));
+                    let radios = radio.zip(item.get("radio").and_then(Value::as_str));
+                    if channels.is_some_and(|(a, b)| a != b) || radios.is_some_and(|(a, b)| a != b)
+                    {
+                        return None;
+                    }
+                    let score = u8::from(channels.is_some()) + u8::from(radios.is_some());
+                    (score > 0).then_some((score, item))
+                })
+                .max_by_key(|(score, _)| *score)
+                .map(|(_, item)| item)
         });
 
     let mut out = Map::new();
@@ -221,11 +237,17 @@ pub(super) fn normalize_ap_context(device: &Value, client: Option<&Value>) -> Va
 pub(super) fn event_matches_client(event: &Value, mac: &str, ip: Option<&str>) -> bool {
     let normalized_mac = normalize_mac(mac);
     let parameters = event.get("parameters").unwrap_or(&Value::Null);
-    let event_mac = nested_parameter(parameters, "CLIENT", "id")
-        .or_else(|| event.get("mac").cloned())
-        .and_then(|value| value.as_str().map(normalize_mac));
-    if event_mac.as_deref() == Some(normalized_mac.as_str()) {
-        return true;
+    // An IP may have changed hands during the requested time range.
+    if let Some(event_mac) = [
+        parameters.get("CLIENT").and_then(|c| c.get("id")),
+        event.get("mac"),
+    ]
+    .into_iter()
+    .flatten()
+    .filter_map(Value::as_str)
+    .find(|id| looks_like_mac(id))
+    {
+        return normalize_mac(event_mac) == normalized_mac;
     }
 
     let Some(ip) = ip else {
@@ -346,11 +368,12 @@ pub(super) fn normalize_mac(value: &str) -> String {
     if cleaned.contains(':') {
         return cleaned;
     }
-    let hex = cleaned
-        .chars()
-        .filter(|ch| ch.is_ascii_hexdigit())
-        .collect::<String>();
-    if hex.len() == 12 {
+    let hex = cleaned.replace('.', "");
+    if (cleaned.len() == 12
+        || (cleaned.len() == 14 && cleaned.split('.').all(|part| part.len() == 4)))
+        && hex.len() == 12
+        && hex.bytes().all(|byte| byte.is_ascii_hexdigit())
+    {
         return (0..6)
             .map(|index| &hex[index * 2..index * 2 + 2])
             .collect::<Vec<_>>()
@@ -360,14 +383,9 @@ pub(super) fn normalize_mac(value: &str) -> String {
 }
 
 pub(super) fn looks_like_mac(value: &str) -> bool {
-    normalize_mac(value)
-        .split(':')
-        .collect::<Vec<_>>()
-        .as_slice()
-        .iter()
-        .count()
-        == 6
-        && normalize_mac(value)
+    let mac = normalize_mac(value);
+    mac.len() == 17
+        && mac
             .split(':')
-            .all(|part| part.len() == 2 && part.chars().all(|ch| ch.is_ascii_hexdigit()))
+            .all(|part| part.len() == 2 && part.bytes().all(|ch| ch.is_ascii_hexdigit()))
 }

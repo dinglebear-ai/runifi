@@ -38,12 +38,12 @@ The deprecated compatibility router still accepts `unifi(action="...", params={.
 
 Atomic surface summary:
 
-- `official_*`: 78 documented Network Integration API operations; mutating operations require admin authorization.
-- `unifi_*`: 175 model-backed internal controller endpoint operations.
+- `official_*`: 84 documented Network Integration API operations; mutating operations require admin authorization.
+- `unifi_*`: 271 model-backed internal controller endpoint operations.
 - Legacy conveniences: 8 direct tools including `clients`, `devices`, `wlans`, `health`, `alarms`, `events`, `sysinfo`, and `me`.
 - Hybrid actions: 5 direct read tools that use internal APIs by default and official APIs when `siteId` or `prefer="official"` is supplied.
 - RF composite: `get_client_rf_history` correlates current RF state, historical client samples, paginated system-log association/roam/disconnect events, and current AP radio context; a warning is returned if the 10,000-event safety cap is reached.
-- Total atomic tools: 267, plus the deprecated `unifi` compatibility router.
+- Total atomic tools: 369, excluding the unlisted `unifi` compatibility router.
 
 ---
 
