@@ -16,7 +16,7 @@ tool remains as a deprecated compatibility router while consumers migrate.
 **Status:** operational RMCP upstream-client server. The preserved convenience
 actions are read-oriented; generated mutating actions require `unifi:admin`
 authorization. HTTP MCP supports loopback dev mode, static bearer tokens, and
-Google OAuth through `lab-auth`.
+Google OAuth through `labby-auth`.
 
 **Not for:** replacing the UniFi console, storing controller credentials for
 callers, bypassing UniFi permissions, generic HTTP proxying, multi-tenant
@@ -90,7 +90,14 @@ the short Rust CLI name `runifi`.
 | Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for the current Linux host. |
 | Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40030`. |
 | Build from source | `cargo build --release` | Development and audits. | Produces `target/release/runifi`. |
-| Plugin | `claude plugin install plugins/unifi` | Claude Code local plugin setup from this checkout. | Ships the skill and `.mcp.json`. No session hooks — plugin settings reach the server through `.mcp.json`'s `${user_config.*}` env block, so no manual setup step is needed. |
+| Claude Code | `claude --plugin-dir ./plugins/unifi` | Local plugin from this checkout. | Requires the native binary on PATH. |
+| Codex | `codex mcp add unifi -- runifi mcp` | Manual local MCP registration. | Use the [plugin](plugins/unifi/README.md) for skills too. |
+
+The Claude and Codex adapters both run `runifi mcp` and inherit the controller
+configuration. On macOS, build the binary and run `./target/release/runifi setup install`
+before loading either adapter. The npm binary distribution targets Linux and
+Windows x64. For both clients with APM, use `apm install -g dinglebear-ai/runifi/plugins/unifi`
+instead of a second manual registration.
 
 ### npm / npx
 
@@ -121,9 +128,9 @@ cargo build --release
 ./target/release/runifi --help
 ```
 
-Minimum supported Rust version: 1.86. The Cargo workspace has three members:
+Minimum supported Rust version: 1.99.1. The Cargo workspace has three members:
 the root `unifi-rmcp` package, `crates/unifi` (reusable core), and `xtask`
-(dev tooling). All members inherit Rust edition 2024 and MSRV 1.97.1 from the
+(dev tooling). All members inherit Rust edition 2024 and MSRV 1.99.1 from the
 workspace root.
 
 ## Quickstart
@@ -331,15 +338,10 @@ runifi setup plugin-hook [--no-repair] [--json]
 
 Generated actions accept `--param k=v`, `--body-json JSON`, and `--json`.
 
-`setup plugin-hook` maps `CLAUDE_PLUGIN_OPTION_*` env vars into `UNIFI_*`,
-refreshes the `~/.local/bin` copy of the binary, and runs check + repair. It
-used to run automatically from a Claude Code `SessionStart`/`ConfigChange`
-hook; those hooks have been removed.
-
-You do **not** need to run it to configure the plugin: `plugins/unifi/.mcp.json`
-maps your plugin settings into the server's environment directly via
-`${user_config.*}`. Run it by hand only when you want the `~/.local/bin` binary
-refresh or the preflight checks.
+`setup plugin-hook` is a manual compatibility command. With `--no-repair` it
+checks without installing a binary or repairing appdata. Without that flag it
+can refresh the PATH copy and repair missing setup files. The plugins launch
+stdio directly and do not run hooks.
 
 ## Configuration
 
@@ -369,6 +371,7 @@ config; containers read `/data/.env`. Process environment overrides both.
 | `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | unset | Google OAuth client secret. |
 | `UNIFI_MCP_AUTH_ADMIN_EMAIL` | unset | Admin email for OAuth bootstrap. |
 | `UNIFI_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | OAuth state database path. |
+| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | Required for OAuth | Stable 32-byte encryption key (64 hex characters); store as a secret, separate from the signing key. |
 | `UNIFI_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | OAuth JWT signing key path. |
 | `UNIFI_MCP_HOME` | `~/.unifi-rmcp` | Appdata dir override; read by `setup` only. |
 
@@ -393,7 +396,7 @@ HTTP MCP auth policy:
 |---|---|---|
 | Loopback dev | `UNIFI_MCP_HOST` starts with `127.` or auth is explicitly disabled on loopback | Local unauthenticated development is allowed. |
 | Mounted bearer | Non-loopback with `UNIFI_MCP_TOKEN` | Requires `Authorization: Bearer <token>` and action scopes. |
-| Mounted OAuth | `UNIFI_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `lab-auth`. |
+| Mounted OAuth | `UNIFI_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `labby-auth`. |
 | Trusted gateway | `UNIFI_NOAUTH=true` | Assumes a reverse proxy or gateway already enforced auth. |
 
 `unifi:admin` satisfies `unifi:read`; `unifi:read` does not satisfy mutating
@@ -416,11 +419,11 @@ actions.
 ## Architecture
 
 ```text
-Capabilities   (src/capabilities.rs)   official/internal/hybrid registry
+Capabilities   (crates/unifi/src/capabilities.rs)   official/internal/hybrid registry
       |
-UnifiClient    (src/api.rs, src/unifi.rs) HTTP path families and transport
+UnifiClient    (crates/unifi/src/api.rs, client.rs) HTTP path families and transport
       |
-UnifiService   (src/app.rs)            action execution boundary
+UnifiService   (crates/unifi/src/service.rs)            action execution boundary
       |
 MCP shim       (src/mcp/tools.rs)      JSON args -> service -> Value
 CLI shim       (src/cli.rs)            argv -> service -> stdout
@@ -432,22 +435,22 @@ CLI shim       (src/cli.rs)            argv -> service -> stdout
   `.release-please-manifest.json`, and `server.json` must agree on the released
   version.
 - GitHub Releases publish the `runifi` binary consumed by the npm launcher.
-- The npm package name is `@dinglebear/runifi`; binary aliases are `@dinglebear/runifi` and
-  `runifi`.
-- Docker/OCI metadata uses `ghcr.io/dinglebear-ai/runifi:<version>`. The GHCR
-  namespace still reads `jmagar` because that is what
-  `.github/workflows/docker-publish.yml` publishes; the git remote is
-  `dinglebear-ai/runifi`. Do not "fix" one without the other.
-- `plugins/unifi/.mcp.json` must launch `npx -y @dinglebear/runifi mcp` so stdio
-  clients start the MCP transport rather than the HTTP server.
+- The npm package `@dinglebear/runifi` installs the `unifi-rmcp` and `runifi` aliases.
+- Docker images publish under `ghcr.io/dinglebear-ai/runifi`.
+- Both native plugins launch `runifi mcp` over stdio. Keep secrets out of manifests.
 - `plugins/unifi/` ships no Claude Code hooks. `scripts/validate-plugin-layout.sh`
   and `tests/setup_cli.rs` both fail if a `hooks/` directory or a manifest
   `hooks` key reappears.
 - The root README is curated. Source of truth for current actions and generated
-  endpoint coverage is `src/capabilities.rs`, the `data/` inventories,
+  endpoint coverage is `crates/unifi/src/capabilities.rs`, the `data/` inventories,
   `docs/unifi_api_coverage.md`, and `docs/unifi_endpoint_verification.md`.
 
 ## Development
+
+Runifi pins RMCP 3.17.1 and Rust 1.99.1. On trusted self-hosted Linux pushes
+to main, the setup action uses Kache 2.6.1 with the runner's native cache profile
+and configured MinIO endpoint. Pull requests use the credentialless Cargo cache.
+A successful PR does not prove a remote cache hit.
 
 ```bash
 cargo fmt --check

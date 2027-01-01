@@ -115,3 +115,10 @@ async fn mutating_actions_require_admin_scope() {
     let clients = unifi_rmcp::capabilities::find_capability("clients").expect("clients capability");
     assert_eq!(clients.auth_scope.as_str(), "read");
 }
+
+#[tokio::test]
+async fn oauth_state_initializes_with_isolated_test_storage() {
+    let root = tempfile::tempdir().unwrap();
+    let _state = unifi_rmcp::testing::oauth_state(root.path()).await;
+    assert!(root.path().join("auth.db").exists());
+}

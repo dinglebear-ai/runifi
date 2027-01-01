@@ -1,47 +1,23 @@
 ---
-title: "Rust Build Setup"
+title: "Rust build and CI setup"
 created: 2026-05-15
-updated: 2026-07-30
-doc_type: "guide"
-status: "active"
-owner: "unifi-rmcp"
-audience:
-  - "contributors"
-  - "agents"
-scope: "service"
-source_of_truth: false
-upstream_refs:
-  - "https://github.com/dinglebear-ai/soma/blob/main/docs/RUST.md"
-last_reviewed: "2026-07-13"
+updated: 2027-01-01
+status: active
 ---
 
-# Rust Build Setup
+# Rust build and CI setup
 
-This repo follows the build conventions of the rmcp server family.
-The canonical reference is [soma/docs/RUST.md](https://github.com/dinglebear-ai/soma/blob/main/docs/RUST.md).
+The workspace pins Rust **1.99.1** in `rust-toolchain.toml` and declares the same minimum version in its Cargo workspace. The RMCP dependency is pinned to **3.17.1**. These are repository requirements, not the floating stable channel.
 
-## System prerequisites
-
-- Rust stable ≥ 1.86 (`rustup update stable`)
-- `clang` and `mold` for fast Linux builds: `apt install clang mold`
-- `just` command runner (optional): `cargo install just`
-
-## Global Cargo config
-
-Build performance depends on `~/.cargo/config.toml` on the developer's machine.
-See [soma/docs/RUST.md](https://github.com/jmagar/soma/blob/main/docs/RUST.md)
-for the expected config (global sccache wrapper, mold linker, profile settings,
-and dynamic Cargo job allocation).
-
-## Local `.cargo/config.toml`
-
-This repo's `.cargo/config.toml` contains only the xtask alias:
-
-```toml
-[alias]
-xtask = "run --package xtask --"
+```sh
+rustup show active-toolchain
+cargo build --locked
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+cargo run -p xtask -- verify-api-endpoints --mode contract
 ```
 
-No other per-repo overrides are needed. Profile settings, sccache, dynamic jobs,
-and the mold linker are inherited from the global config. Refresh repo/plugin
-binaries explicitly with `just sync-bin`.
+Install any required native build prerequisites for the target platform. Keep build artifacts local. CI caching is governed by the repository's setup action; do not configure shared credentials manually or claim cache reuse without measured evidence.
+
+Check the root README and the release workflows for platform-specific packaging. Contract tests do not require a live UniFi controller.

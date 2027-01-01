@@ -21,15 +21,15 @@ deprecated compatibility router.
 | Binary / CLI | `runifi` |
 | MCP tools | 369 atomic capability tools + deprecated `unifi` compatibility router |
 | Service port | **40030** |
-| MSRV | 1.97.1 |
+| MSRV | 1.99.1 |
 | npm package | `@dinglebear/runifi` (`packages/unifi-rmcp/`) |
 
-All three members inherit edition 2024, Rust 1.97.1, package metadata, shared
+All three members inherit edition 2024, Rust 1.99.1, package metadata, shared
 dependencies, and the workspace lint policy. `rmcp` is exactly pinned to
-`=3.1.0`, matching `Cargo.lock`; do not replace it with a caret range.
+`=3.17.1`, matching `Cargo.lock`; do not replace it with a caret range.
 
-`lab-auth` is a pinned git dependency on `dinglebear-ai/labby` (rev
-`87cec32`), already repointed off the dead `jmagar/lab.git` URL.
+`lab-auth` aliases `labby-auth`, a pinned git dependency on `dinglebear-ai/labby` (rev
+`226ca70`), already repointed off the dead `jmagar/lab.git` URL.
 
 ## The Controller
 
@@ -261,20 +261,8 @@ The binary command the hook used to run still exists and is now **manual**:
 runifi setup plugin-hook [--no-repair] [--json]
 ```
 
-It maps `CLAUDE_PLUGIN_OPTION_*` env vars into `UNIFI_*`, refreshes the
-`~/.local/bin` copy of the binary, and runs check + auto-repair.
-
-**Credentials do not depend on it.** `plugins/unifi/.mcp.json` carries an `env`
-block that maps 12 `userConfig` keys straight into the server process
-(`${user_config.unifi_url}` → `UNIFI_URL`, and so on), so plugin settings reach
-the runtime on every launch with no hook and no manual step. `apply_plugin_options()`
-in `src/setup.rs` is the parallel `CLAUDE_PLUGIN_OPTION_*` translation used only
-when you invoke `setup plugin-hook` by hand — **keep the two maps in sync when you
-add or rename a `userConfig` key.**
-
-What `setup plugin-hook` still buys you manually: the `~/.local/bin` binary
-refresh and the preflight checks. Neither is required for the server to start
-configured.
+The manual hook maps legacy options. With `--no-repair` it never installs or repairs.
+Claude and Codex launch `runifi mcp` on PATH. See `plugins/unifi/README.md`.
 
 ## Build & Test
 

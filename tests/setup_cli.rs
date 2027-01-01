@@ -41,6 +41,7 @@ fn setup_plugin_hook_no_repair_json_contract() {
     let output = Command::new(unifi_bin())
         .args(["--json", "setup", "plugin-hook", "--no-repair"])
         .env("UNIFI_MCP_HOME", home.path().join(".unifi-test"))
+        .env("HOME", bin_dir.path())
         .env("PATH", bin_dir.path())
         .output()
         .unwrap();
@@ -49,6 +50,7 @@ fn setup_plugin_hook_no_repair_json_contract() {
         !output.status.success(),
         "no-repair should report missing appdata/env as blocking"
     );
+    assert!(!bin_dir.path().join(".local/bin/runifi").exists());
     let payload: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(payload["exit_policy"], "blocking_failure");
     assert_eq!(payload["ran_repair"], false);
@@ -90,12 +92,14 @@ fn plugin_hook_maps_plugin_options_into_env() {
     let output = Command::new(unifi_bin())
         .args(["--json", "setup", "plugin-hook", "--no-repair"])
         .env_remove("UNIFI_MCP_PORT")
+        .env("HOME", bin_dir.path())
         .env("PATH", bin_dir.path())
         .env("UNIFI_MCP_HOME", &appdata)
         .env("CLAUDE_PLUGIN_OPTION_MCP_PORT", port.to_string())
         .output()
         .unwrap();
 
+    assert!(!bin_dir.path().join(".local/bin/runifi").exists());
     let payload: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
 
     // appdata_dir resolves to CLAUDE_PLUGIN_DATA (mapped to UNIFI_MCP_HOME).

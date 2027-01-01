@@ -34,7 +34,7 @@ get_client_rf_history(client_mac=..., duration="daily")
 official_list_clients(siteId="<uuid>")
 ```
 
-The deprecated compatibility router still accepts `unifi(action="...", params={...})` for older consumers. Do not choose it for new calls when the atomic tool exists.
+The deprecated, unlisted compatibility router still accepts `unifi(action="...", params={...})` for older consumers. Do not choose it for new calls when the atomic tool exists.
 
 Atomic surface summary:
 
@@ -49,7 +49,7 @@ Atomic surface summary:
 
 ## Tier 1 — Atomic MCP Tools (preferred)
 
-Discover and call the capability-named tool directly. The server advertises per-tool auth scope and an input schema for every atomic operation. Typed schemas are provided for the common conveniences, hybrid tools, and RF/client-statistics operations; generated endpoint tools expose their path placeholders directly plus `query` and, when applicable, `body`.
+Discover and call the capability-named tool directly. The server advertises per-tool auth scope and an input schema for every atomic operation. Use the discovered schema for each tool: official operations expose documented typed path, query and body parameters; internal operations expose known fields and controller-specific JSON where the firmware varies. RF and hybrid operations have dedicated typed schemas.
 
 ### Tool Reference
 
@@ -61,7 +61,7 @@ Discover and call the capability-named tool directly. The server advertises per-
 | `health` | Site health summary | none |
 | `events` | Recent controller events | optional `limit` |
 | `unifi_get_client_wifi_details` | Current connected-client RF snapshot from `/stat/sta` | `client_mac` |
-| `unifi_get_client_stats` | Historical client report | `client_id`; optional `granularity`, `duration`, `start`, `end` |
+| `unifi_get_client_stats` | Historical client report | `client_id`; optional `granularity`, `duration`, `start`, `end`, `attrs` |
 | `get_client_rf_history` | Correlated RF/client timeline | one of `client_id`, `client_mac`, `ip`; optional range controls and `ap_mac` |
 | `official_*` | Documented Network Integration API under `/proxy/network/integration/v1` | direct path params such as `siteId`, `networkId`; optional `query`/`body` |
 | `unifi_*` | Internal controller-compatible endpoint operations | path params when present; optional `query`/`body` |
@@ -70,6 +70,34 @@ Discover and call the capability-named tool directly. The server advertises per-
 Historical client reports use `POST /stat/report/{granularity}.user` with the requested RF/statistics attributes, client MAC, and millisecond `start`/`end` range in the request body. Supported granularities are `5minutes`, `hourly`, `daily`, and `monthly`.
 
 `/stat/session` is hotspot/captive-portal authorization history, not normal WiFi association history. For connect/disconnect/roam correlation, use `get_client_rf_history`, which reads the system log.
+
+### Discover the right tool
+
+The 369 tool names cover the controller and site inventory, clients and
+devices, Wi-Fi configuration, RF history and current quality, events and
+health, statistics/reporting, Network Integration objects, configuration and
+administrative API operations. Official schemas describe the supported
+query fields and body structures; controller-dependent internal schemas may
+offer optional JSON bodies with known field hints. Check the live tool
+description, required arguments and authorization before planning any change.
+Do not infer that an offline request-contract entry is verified on the
+connected controller or every firmware version.
+
+For read-only exploration use `list_clients()`, `list_devices()`,
+`list_networks()`, `list_wifi()`, and `get_system_info()`. Use
+`prefer="official"` and an explicit `siteId` only when choosing the
+documented Integration API for that site. The configured site is the default
+on the standard official operations; query filters and pagination depend on
+the endpoint's advertised schema.
+
+For RF history, select a single client identity (MAC, client ID or current
+IP), a duration preset (`hourly`, `daily`, `weekly`, `monthly`) or explicit
+Unix-millisecond `start` and `end`. Optional `ap_mac` selects the AP context.
+Older statistics callers may provide `body` or `query` containing
+`mac`, `attrs`, `start`, and `end`; do not duplicate fields or supply two
+client selectors. Use the separate atomic tool for the current Wi-Fi snapshot.
+An unavailable current AP or system-log correlation is not proof of a
+successful connection or a network outage.
 
 ### Response Shape
 
@@ -116,14 +144,10 @@ For an older caller that only knows the router, `unifi(action="clients")` remain
 
 ## Tier 2 — CLI Binary (fallback when MCP is unavailable)
 
-Binary: `/home/jmagar/workspace/unifi-rmcp/target/release/runifi`
-
-If the binary does not exist, build it first:
-```bash
-cd /home/jmagar/workspace/unifi-rmcp && cargo build --release
-# or run without building:
-cargo run --bin runifi -- <command>
-```
+Use the installed `runifi` binary on PATH. The plugin uses this same executable
+for Claude Code and Codex. If missing, follow the installation instructions in
+the repository README; on macOS use a native build. Use `runifi setup check --json`
+to validate config. Do not start an unconfigured HTTP server or expose credentials.
 
 | command | output |
 |---------|--------|
@@ -151,8 +175,8 @@ runifi health
 
 Use when neither MCP nor CLI is available. Requires `UNIFI_URL` and `UNIFI_API_KEY` in environment.
 
-**Auth:** `X-API-KEY` header — only works on UniFi OS consoles (UDM, UDR, UCG, UX, UDW).  
-**TLS:** Self-signed certs are normal — always use `-sk` with curl.  
+**Auth:** `X-API-KEY` header — only works on UniFi OS consoles (UDM, UDR, UCG, UX, UDW).
+**TLS:** Prefer the controller’s trusted certificate; if using a self-signed certificate, configure trust explicitly.
 **Site:** Defaults to `default`.
 
 **UDM/UniFi OS paths** (include `/proxy/network` prefix):
@@ -161,35 +185,35 @@ Use when neither MCP nor CLI is available. Requires `UNIFI_URL` and `UNIFI_API_K
 SITE=${UNIFI_SITE:-default}
 
 # Clients
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/stat/sta" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/stat/sta" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[] | {hostname, mac, ip, is_wired}'
 
 # Devices
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/stat/device" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/stat/device" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[] | {name, type, mac, ip, state}'
 
 # WLANs
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/rest/wlanconf" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/rest/wlanconf" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[] | {name, band, security, enabled}'
 
 # Health
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/stat/health" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/stat/health" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data'
 
 # Alarms
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/rest/alarm" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/rest/alarm" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[] | {key, msg}'
 
 # Events
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/rest/event" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/rest/event" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[]'
 
 # Sysinfo
-curl -sk "$UNIFI_URL/proxy/network/api/s/$SITE/stat/sysinfo" \
+curl -sS "$UNIFI_URL/proxy/network/api/s/$SITE/stat/sysinfo" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data[0]'
 
 # Me
-curl -sk "$UNIFI_URL/proxy/network/api/self" \
+curl -sS "$UNIFI_URL/proxy/network/api/self" \
   -H "X-API-KEY: $UNIFI_API_KEY" | jq '.data'
 ```
 
@@ -213,7 +237,7 @@ omit the `/proxy/network` prefix entirely.
    human display; fall back to checking `state==1` when `state_str` is absent.
 
 5. **Self-signed TLS is expected.** The UniFi controller uses a self-signed certificate by
-   default. `UNIFI_SKIP_TLS_VERIFY=true` is the default in unifi-rmcp; use `-sk` in curl.
+   default. `UNIFI_SKIP_TLS_VERIFY=true` is the default in unifi-rmcp; prefer explicit certificate trust.
 
 6. **`meta.rc` should be `"ok"`.** If the UniFi API returns an error, `meta.rc` will not be
    `"ok"`. The client raises an HTTP error in this case, so you'll see an anyhow error rather
@@ -230,6 +254,14 @@ omit the `/proxy/network` prefix entirely.
 | `UNIFI_SITE` | Site name | `default` |
 | `UNIFI_SKIP_TLS_VERIFY` | Skip TLS certificate check | `true` |
 | `UNIFI_LEGACY` | Omit `/proxy/network` prefix (legacy controllers) | `false` |
+| `UNIFI_MCP_HOST` | HTTP MCP bind host (not the controller URL) | loopback |
 | `UNIFI_MCP_PORT` | MCP server bind port | `40030` |
 | `UNIFI_MCP_TOKEN` | Static bearer token for MCP auth | — |
 | `UNIFI_MCP_NO_AUTH` | Disable MCP auth (loopback only) | — |
+
+HTTP authentication and origin/host settings are server-only configuration.
+Use the installed server's documented configuration options, including
+`UNIFI_MCP_AUTH_MODE`, `UNIFI_MCP_PUBLIC_URL`,
+`UNIFI_MCP_ALLOWED_HOSTS`, `UNIFI_MCP_ALLOWED_ORIGINS`, and
+`UNIFI_MCP_AUTH_ADMIN_EMAIL`. Do not put secrets in plugin manifests.
+For stdio, use the user's existing locally configured Runifi instance.

@@ -29,7 +29,7 @@ for file in "${claude_manifest}" "${codex_manifest}"; do
 done
 
 jq -er '.mcpServers | type == "object" and length > 0' "${mcp_json}" >/dev/null
-jq -er '.mcpServers.unifi.command == "npx" and .mcpServers.unifi.args == ["-y", "@dinglebear/runifi", "mcp"]' "${mcp_json}" >/dev/null
+jq -er '.mcpServers.unifi.command == "runifi" and .mcpServers.unifi.args == ["mcp"]' "${mcp_json}" >/dev/null
 
 # Claude Code plugin hooks were retired; the plugin must not reintroduce them.
 [[ ! -e "${plugin_root}/hooks" ]] || { echo "FORBIDDEN: ${plugin_root}/hooks"; exit 1; }
@@ -49,4 +49,13 @@ while IFS= read -r skill_file; do
 done < <(find "${skills_dir}" -mindepth 2 -maxdepth 2 -name SKILL.md | sort)
 (( skill_count > 0 )) || { echo "MISSING: ${skills_dir}/*/SKILL.md"; exit 1; }
 
+# Portable and native registrations must agree and use the installed executable.
+jq -es '.[0].mcpServers == .[1].mcpServers' "$mcp_json" "${plugin_root}/mcp.json" >/dev/null
+for manifest in "$claude_manifest" "$codex_manifest"; do
+  jq -e '.mcpServers == "./.mcp.json" and .skills == "./skills"' "$manifest" >/dev/null
+done
+jq -e '.name == "unifi"' "${plugin_root}/plugin.json" >/dev/null
+cmp "${skills_dir}/unifi/SKILL.md" "${plugin_root}/.apm/skills/unifi/SKILL.md"
+grep -Fxq '      command: runifi' "${plugin_root}/apm.yml"
+grep -Fxq '      args: ["mcp"]' "${plugin_root}/apm.yml"
 echo "OK"
