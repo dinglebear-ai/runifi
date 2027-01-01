@@ -152,6 +152,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
 
 ### Licensing
 
