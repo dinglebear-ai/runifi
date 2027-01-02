@@ -236,11 +236,11 @@ jobs:
         run: |
           set -euo pipefail
           version="${{ steps.npm-version.outputs.version }}"
-          for attempt in {1..40}; do
+          for attempt in {1..60}; do
             if npm view "@dinglebear/runifi@${version}" version >/dev/null 2>&1; then
               break
             fi
-            if [[ "$attempt" == 40 ]]; then
+            if [[ "$attempt" == 60 ]]; then
               echo "::error::@dinglebear/runifi@${version} is not visible in the npm registry"
               exit 1
             fi
