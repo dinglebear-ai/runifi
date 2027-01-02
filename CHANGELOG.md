@@ -156,6 +156,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
 
+### Fixed
+
+- Sign-in with Google reads `[mcp.auth]` in `config.toml`. Before, only environment variables worked and the server didn't start with the values in the file.
+- Sign-ins are stored in `~/.unifi-rmcp`, or `/data` in Docker, so they survive a new container. Files that are already in `~/.labby` stay in use.
+- `runifi doctor` reads the `.env` file, like the server does.
+- Another `UNIFI_MCP_PORT` in `.env` works with `docker-compose.prod.yml`.
+- runifi says at startup which sign-in settings in `config.toml` do nothing: `allowed_emails` and `disable_static_token_with_oauth`.
+
 ### Licensing
 
 - Relicense Dinglebear-owned original work under AGPL-3.0-only and document separate commercial licensing; third-party material retains its original terms.

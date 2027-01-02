@@ -16,8 +16,8 @@ password.
    `https://unifi-mcp.example.com`.
 2. Create an OAuth client at Google. Register exactly the return address that runifi
    uses: your address followed by `/auth/google/callback`.
-3. Set the settings below as environment variables or in `~/.unifi-rmcp/.env`. runifi
-   doesn't read them from `config.toml`.
+3. Set the settings below as environment variables or in `~/.unifi-rmcp/.env`. All
+   but the encryption key can also go in `config.toml`, under `[mcp.auth]`.
 4. Also set `UNIFI_MCP_TOKEN`. runifi won't start on a network without it, even with
    sign-in turned on. Apps that send this token get in without signing in, and can change
    your network, so keep it to yourself.
@@ -27,25 +27,28 @@ password.
 
 Never put these in a tool's input or in a file you commit.
 
-| Setting | What it is |
-| --- | --- |
-| `UNIFI_MCP_AUTH_MODE=oauth` | Turns on sign-in with Google |
-| `UNIFI_MCP_PUBLIC_URL` | The `https://` address people use to reach runifi |
-| `UNIFI_MCP_GOOGLE_CLIENT_ID` | The client ID from Google |
-| `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | The client secret from Google |
-| `UNIFI_MCP_AUTH_ADMIN_EMAIL` | The first Google account that may sign in |
-| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | 64 hex digits, from `openssl rand -hex 32`. Don't change it later |
-| `UNIFI_MCP_AUTH_SQLITE_PATH` | Where sign-ins are stored. `~/.labby/auth.db` if you don't set it |
-| `UNIFI_MCP_AUTH_KEY_PATH` | The key that signs them. `~/.labby/auth-jwt.pem` if you don't set it |
-| `UNIFI_MCP_AUTH_ALLOWED_REDIRECT_URIS` | Addresses an app may send people back to after signing in |
-| `UNIFI_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | How long access lasts before the app renews it: 3600 seconds |
-| `UNIFI_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | How long a sign-in lasts: 2592000 seconds, or 30 days |
-| `UNIFI_MCP_AUTH_CODE_TTL_SECS` | How long a sign-in may take to finish: 300 seconds |
-| `UNIFI_MCP_AUTH_REGISTER_REQUESTS_PER_MINUTE` | How many apps may register a minute: 20 |
-| `UNIFI_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | How many sign-ins may start a minute: 60 |
+| Setting | In `config.toml` | What it is |
+| --- | --- | --- |
+| `UNIFI_MCP_AUTH_MODE=oauth` | `mode` | Turns on sign-in with Google |
+| `UNIFI_MCP_PUBLIC_URL` | `public_url` | The `https://` address people use to reach runifi |
+| `UNIFI_MCP_GOOGLE_CLIENT_ID` | `google_client_id` | The client ID from Google |
+| `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | `google_client_secret` | The client secret from Google |
+| `UNIFI_MCP_AUTH_ADMIN_EMAIL` | `admin_email` | The first Google account that may sign in |
+| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | none | 64 hex digits, from `openssl rand -hex 32`. Don't change it later |
+| `UNIFI_MCP_AUTH_SQLITE_PATH` | `sqlite_path` | Where sign-ins are stored. `auth.db` in `~/.unifi-rmcp` if you don't set it, or in `/data` in Docker |
+| `UNIFI_MCP_AUTH_KEY_PATH` | `key_path` | The key that signs them. `auth-jwt.pem` in the same folder if you don't set it |
+| `UNIFI_MCP_AUTH_ALLOWED_REDIRECT_URIS` | `allowed_client_redirect_uris` | Addresses an app may send people back to after signing in |
+| `UNIFI_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | `access_token_ttl_secs` | How long access lasts before the app renews it: 3600 seconds |
+| `UNIFI_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | `refresh_token_ttl_secs` | How long a sign-in lasts: 2592000 seconds, or 30 days |
+| `UNIFI_MCP_AUTH_CODE_TTL_SECS` | `auth_code_ttl_secs` | How long a sign-in may take to finish: 300 seconds |
+| `UNIFI_MCP_AUTH_REGISTER_REQUESTS_PER_MINUTE` | `register_rpm` | How many apps may register a minute: 20 |
+| `UNIFI_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | `authorize_rpm` | How many sign-ins may start a minute: 60 |
 
-In Docker, set the two paths to `/data/auth.db` and `/data/auth-jwt.pem`. Otherwise all
-sign-ins are lost when the container is replaced.
+Older versions stored sign-ins in `~/.labby`. Files that are already there stay in use. To
+move them, stop runifi and move `auth.db` and `auth-jwt.pem` to `~/.unifi-rmcp`.
+
+Two settings in `config.toml` do nothing, and runifi says so when it starts:
+`allowed_emails` and `disable_static_token_with_oauth`.
 
 The sign-in itself comes from the `labby-auth` library, at a fixed version. It has more
 settings. They all start with `UNIFI_MCP_` too.

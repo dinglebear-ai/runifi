@@ -18,12 +18,10 @@ server_name = "unifi-rmcp"
 [mcp.auth]
 # mode = "bearer"              # or "oauth"
 admin_email = ""
-allowed_emails = []
-sqlite_path = "/data/auth.db"
-key_path = "/data/auth-jwt.pem"
+# sqlite_path = "/data/auth.db"       # where sign-ins are stored; by default in the data folder
+# key_path = "/data/auth-jwt.pem"     # the key that signs them; by default in the data folder
 access_token_ttl_secs = 3600
-refresh_token_ttl_secs = 28800
+refresh_token_ttl_secs = 2592000
 auth_code_ttl_secs = 300
 authorize_rpm = 60
-disable_static_token_with_oauth = true
 allowed_client_redirect_uris = []

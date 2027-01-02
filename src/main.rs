@@ -38,6 +38,8 @@ async fn main() -> Result<()> {
             .map(String::as_str)
             == Some("doctor");
     if is_doctor {
+        // Check the same settings the server would use.
+        unifi_rmcp::config::load_dotenv();
         let json = args.iter().any(|a| a == "--json");
         let config = Config::load().unwrap_or_default();
         return cli::doctor::run_doctor(&config, json).await;
@@ -139,6 +141,9 @@ async fn build_auth_policy(config: &Config) -> Result<AuthPolicy> {
         return Ok(AuthPolicy::LoopbackDev);
     }
     if config.mcp.auth.mode == AuthMode::OAuth {
+        for message in unifi_rmcp::oauth::unused_settings(&config.mcp.auth) {
+            tracing::warn!("{message}");
+        }
         let auth_cfg = lab_auth::config::AuthConfigBuilder::new()
             .env_prefix("UNIFI_MCP")
             .session_cookie_name("unifi_mcp_session")
@@ -146,7 +151,12 @@ async fn build_auth_policy(config: &Config) -> Result<AuthPolicy> {
             .default_scope("unifi:read")
             .resource_path("/mcp")
             .enable_dynamic_registration(true)
-            .build_from_sources(std::env::vars())
+            .build_from_sources(unifi_rmcp::oauth::auth_source_vars(
+                &config.mcp.auth,
+                &unifi_rmcp::config::default_data_dir(),
+                unifi_rmcp::oauth::old_sign_in_dir().as_deref(),
+                std::env::vars(),
+            ))
             .map_err(|e| anyhow::anyhow!("OAuth config error: {e}"))?;
         let auth_state = lab_auth::state::AuthState::new(auth_cfg)
             .await

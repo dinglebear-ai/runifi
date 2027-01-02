@@ -360,8 +360,7 @@ These matter when you run `runifi serve`.
 
 ### Sign-in with Google
 
-These matter when you set `UNIFI_MCP_AUTH_MODE=oauth`. Set them as environment
-variables or in the `.env` file, not in `config.toml`. The [sign-in page](docs/OAUTH.md)
+These matter when you set `UNIFI_MCP_AUTH_MODE=oauth`. The [sign-in page](docs/OAUTH.md)
 has the steps and more settings.
 
 | Setting | Default | What it is |
@@ -372,8 +371,8 @@ has the steps and more settings.
 | `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | empty | The client secret from Google |
 | `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | empty | Required. 64 hex digits: create them with `openssl rand -hex 32`, store them with your secrets and don't change them |
 | `UNIFI_MCP_AUTH_ADMIN_EMAIL` | empty | The first Google account that may sign in |
-| `UNIFI_MCP_AUTH_SQLITE_PATH` | `~/.labby/auth.db` | Where sign-ins are stored. In Docker, use `/data/auth.db` |
-| `UNIFI_MCP_AUTH_KEY_PATH` | `~/.labby/auth-jwt.pem` | The key that signs them. In Docker, use `/data/auth-jwt.pem` |
+| `UNIFI_MCP_AUTH_SQLITE_PATH` | `auth.db` in `~/.unifi-rmcp`, or `/data` in Docker | Where sign-ins are stored |
+| `UNIFI_MCP_AUTH_KEY_PATH` | `auth-jwt.pem` in the same folder | The key that signs them |
 
 ### npm package
 
@@ -447,7 +446,9 @@ You need the files of this repo and Docker.
 Other computers on your network can reach the container on port `40030`, with the token.
 First add the address they use to `UNIFI_MCP_ALLOWED_HOSTS` in `.env`, such as
 `192.168.1.5`, or runifi refuses them.
-Leave `UNIFI_MCP_PORT` at `40030` here: the container expects that port.
+
+In `.env`, `UNIFI_MCP_PORT` changes the port on your computer, and `DOCKER_NETWORK` the
+Docker network it joins, which is `unifi-rmcp` unless you change it.
 
 Its data is in `~/.unifi-rmcp` on your computer. The container makes user and group 1000
 the owner of that folder.
@@ -459,9 +460,8 @@ or the `health` tool for that.
 
 ## When something goes wrong
 
-Start with `runifi doctor`. It checks your settings and the connection. It only sees
-environment variables and `config.toml`, not `~/.unifi-rmcp/.env`, so it may say that
-`UNIFI_URL` is missing when it is in that file.
+Start with `runifi doctor`. It checks your settings and the connection, and says what to
+fix.
 
 | What you see | Why | What to do |
 |---|---|---|
