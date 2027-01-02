@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "release-type": "rust",
+  "release-type": "simple",
   "include-v-in-tag": true,
   "include-component-in-tag": false,
   "always-update": true,
@@ -57,7 +57,30 @@
       "component": "@dinglebear/runifi",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
-        "plugins/unifi/apm.yml",
+        {
+          "type": "toml",
+          "path": "Cargo.toml",
+          "jsonpath": "$.workspace.package.version"
+        },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'unifi-rmcp')].version"
+        },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'unifi')].version"
+        },
+        {
+          "type": "toml",
+          "path": "Cargo.lock",
+          "jsonpath": "$.package[?(@.name.value == 'xtask')].version"
+        },
+        {
+          "type": "generic",
+          "path": "plugins/unifi/apm.yml"
+        },
         "packages/unifi-rmcp/package.json",
         {
           "type": "json",
