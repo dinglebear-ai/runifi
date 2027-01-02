@@ -1,3 +1,5 @@
+![Runifi](https://raw.githubusercontent.com/dinglebear-ai/runifi/main/assets/brand/banner.png)
+
 # unifi-rmcp
 
 UniFi Network client, device, WLAN, firewall, and health operations over MCP and CLI.

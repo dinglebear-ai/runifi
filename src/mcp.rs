@@ -5,6 +5,7 @@ use lab_auth::AuthLayer;
 use crate::config::McpConfig;
 use unifi::UnifiService;
 
+mod icons;
 mod prompts;
 mod rmcp_server;
 mod routes;

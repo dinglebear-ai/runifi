@@ -28,7 +28,9 @@
       "Are all my UniFi devices online? Show me access point and switch status.",
       "List my WiFi network configurations including SSID, band, and security settings."
     ],
-    "brandColor": "#2563EB"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
   "author": {
     "name": "dinglebear.ai",
