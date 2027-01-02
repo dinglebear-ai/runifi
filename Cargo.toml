@@ -84,7 +84,9 @@ chrono = { version = "0.4", features = ["serde"] }
 toml = "1.2"
 
 # OAuth + JWT
-lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = ["http-axum"] }
+lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = [
+  "http-axum",
+] }
 url = "2"
 
 # Logging
@@ -95,7 +97,9 @@ tracing-appender = "0.2"
 # HTTP client
 reqwest = { version = "0.13", default-features = false, features = [
   "json",
-  "rustls", "query", "form",
+  "rustls",
+  "query",
+  "form",
   "cookies",
 ] }
 
@@ -114,10 +118,7 @@ test-support = []
 unifi-rmcp = { path = ".", features = ["test-support"] }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
-rmcp = { workspace = true, features = [
-  "client",
-  "transport-child-process",
-] }
+rmcp = { workspace = true, features = ["client", "transport-child-process"] }
 
 [lints]
 workspace = true

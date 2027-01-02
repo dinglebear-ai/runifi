@@ -20,7 +20,7 @@ fmt-toml:
     taplo format
 
 check-toml:
-    taplo check
+    taplo check && taplo fmt --check
 
 test:
     cargo nextest run
