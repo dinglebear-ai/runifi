@@ -6,6 +6,6 @@ pre-commit:
       run: git --no-pager diff --check --cached
     toml_fmt:
       glob: "*.toml"
-      run: taplo check {staged_files}
+      run: taplo check {staged_files} && taplo fmt --check {staged_files}
     env_guard:
       run: bash scripts/block-env-commits.sh
