@@ -1,195 +1,130 @@
 ![Runifi](https://raw.githubusercontent.com/dinglebear-ai/runifi/main/assets/brand/banner.png)
 
-# unifi-rmcp
+# runifi
 
-UniFi Network client, device, WLAN, firewall, and health operations over MCP and CLI.
+Lets your AI app check and manage your UniFi network: devices, Wi-Fi, firewall and health.
 
-It exposes **atomic MCP tools** generated from the UniFi capability registry,
-plus the `runifi` CLI. Agents can discover and call operations such as
-`clients`, `health`, `official_list_clients`, `unifi_get_client_stats`,
-and `get_client_rf_history` directly. The older `unifi(action=..., params=...)`
-tool remains as a deprecated compatibility router while consumers migrate.
+Ask your assistant "who is on my Wi-Fi?", "why does my laptop keep dropping off?" or
+"is anything wrong with the network?". It looks the answer up in your UniFi controller,
+the box or program that runs your UniFi network. You can ask the same things by hand
+with the `runifi` command.
 
-**30-second path:** set `UNIFI_URL` and `UNIFI_API_KEY`, then run
-`npx -y @dinglebear/runifi health --json` -> start loopback HTTP with
-`UNIFI_MCP_HOST=127.0.0.1 npx -y @dinglebear/runifi serve` -> call the atomic
-`health` MCP tool with an empty argument object.
+runifi is an MCP server: a program that gives an AI app new tools. MCP is the standard
+that apps such as Claude and Codex use to talk to them.
 
-**Status:** operational RMCP upstream-client server. The preserved convenience
-actions are read-oriented; generated mutating actions require `unifi:admin`
-authorization. HTTP MCP supports loopback dev mode, static bearer tokens, and
-Google OAuth through `labby-auth`.
+**It can also change your network.** 173 of its 369 tools do, for example by blocking a
+device or changing a firewall rule. Read [Keep it safe](#keep-it-safe) before you let an
+assistant use those.
 
-**Not for:** replacing the UniFi console, storing controller credentials for
-callers, bypassing UniFi permissions, generic HTTP proxying, multi-tenant
-isolation, or passing UniFi API keys through MCP tool arguments.
+You need a UniFi controller and an API key for it. runifi does not replace UniFi's own
+web page.
 
 ## Contents
 
-- [Naming](#naming)
-- [Capabilities And Boundaries](#capabilities-and-boundaries)
-- [Install](#install)
-- [Quickstart](#quickstart)
-- [Client Configuration](#client-configuration)
-- [Runtime Surfaces](#runtime-surfaces)
-- [MCP Tool Reference](#mcp-tool-reference)
-- [CLI Reference](#cli-reference)
-- [Configuration](#configuration)
-- [Authentication](#authentication)
-- [Safety And Trust Model](#safety-and-trust-model)
-- [Architecture](#architecture)
-- [Distribution Contract](#distribution-contract)
-- [Development](#development)
-- [Verification](#verification)
-- [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
-- [Related Servers](#related-servers)
-- [Documentation](#documentation)
+- [Install it](#install-it)
+- [Try it](#try-it)
+- [Connect it to your AI app](#connect-it-to-your-ai-app)
+- [What it can do](#what-it-can-do)
+- [Use the command line](#use-the-command-line)
+- [Settings](#settings)
+- [Who can use it](#who-can-use-it)
+- [Keep it safe](#keep-it-safe)
+- [Run it with Docker](#run-it-with-docker)
+- [When something goes wrong](#when-something-goes-wrong)
+- [How it works](#how-it-works)
+- [Work on the code](#work-on-the-code)
+- [Names](#names)
+- [Related servers](#related-servers)
+- [More docs](#more-docs)
 - [License](#license)
 
-## Naming
+## Install it
 
-| Surface | This repo |
-|---|---|
-| Repository | `unifi-rmcp` |
-| Rust crate | `unifi-rmcp` |
-| Binary / CLI | `runifi` |
-| npm package | `@dinglebear/runifi` |
-| npm binary aliases | `unifi-rmcp`, `runifi` |
-| MCP tools | Atomic capability tools + deprecated `unifi` compatibility router |
-| Config home | `~/.unifi-rmcp` on hosts, `/data` in containers |
-| Env prefixes | `UNIFI_*`, `UNIFI_MCP_*`, `UNIFI_RMCP_*` for npm launcher controls |
+Pick one way. If you have Node.js, `npx` is the quickest: it downloads runifi and runs
+it.
 
-The repo and npm package use the RMCP family name, while the shipped binary uses
-the short Rust CLI name `runifi`.
-
-## Capabilities And Boundaries
-
-- Read connected wireless and wired clients, network devices, WLAN configs,
-  site health, active alarms, recent events, controller sysinfo, and current
-  authenticated user.
-- Expose generated `official_*` Network Integration API operations as atomic MCP tools.
-- Expose model-backed `unifi_*` internal controller operations and hybrid aliases
-  such as `list_clients`, `list_devices`, `list_networks`, `list_wifi`, and
-  `get_system_info` as atomic tools with per-operation schemas.
-- Correlate current WiFi client state, historical client reports, paginated system-log WiFi
-  events, and AP radio context through `get_client_rf_history`; correlation warns if the
-  10,000-event safety cap is reached.
-- Enforce `unifi:read` for read actions and `unifi:admin` for mutating actions
-  in mounted HTTP MCP mode.
-- Provide setup, doctor, and endpoint-verification commands for local runtime
-  checks.
-
-| This repo owns | UniFi owns | Explicitly out of scope |
+| Way | Command | Good for |
 |---|---|---|
-| MCP/CLI projection, action registry, request validation, HTTP MCP auth policy, response shaping, generated action dispatch, setup checks, and endpoint verification. | Controller state, site/device/client data, UniFi users, API key issuance, upstream authorization, and actual network mutations. | Replacing the controller UI, credential brokerage, arbitrary HTTP proxying, long-lived polling, policy-as-code, multi-tenant sandboxing, and local gateway provisioning. |
+| npx | `npx -y @dinglebear/runifi --help` | Trying it out, and AI apps on your own computer |
+| Install script | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | A computer without Node.js |
+| Docker | `docker compose -f docker-compose.prod.yml up -d` | One server that several apps share. See [Run it with Docker](#run-it-with-docker) |
+| From source | `cargo build --release` | Working on the code |
+| Claude Code plugin | `claude --plugin-dir ./plugins/unifi` | Trying the plugin from a copy of this repo. See [Use the plugin](#use-the-plugin) |
 
-## Install
+The ready-made downloads work on Linux (x64), Windows (x64) and Macs with Apple Silicon.
+Older releases may not have the Mac download. Build those from source.
 
-| Path | Command | Best for | Notes |
-|---|---|---|---|
-| npm / npx | `npx -y @dinglebear/runifi --help` | Local MCP clients and quick trials. | Downloads the matching `runifi` binary from GitHub Releases. |
-| Release installer | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/runifi/main/scripts/install.sh \| bash` | Host installs without Node. | Installs `runifi` for Linux, Apple Silicon or Windows x64. |
-| Docker / Compose | `docker compose up -d` | Shared HTTP MCP deployments. | Reads `.env` and exposes container port `40030`. |
-| Build from source | `cargo build --release` | Development and audits. | Produces `target/release/runifi`. |
-| Claude Code | `claude --plugin-dir ./plugins/unifi` | Local plugin from this checkout. | Requires the native binary on PATH. |
-| Codex | `codex mcp add unifi -- runifi mcp` | Manual local MCP registration. | Use the [plugin](plugins/unifi/README.md) for skills too. |
+The install script puts `runifi` in `~/.local/bin`. Set `INSTALL_DIR` to use another
+folder, and `UNIFI_RMCP_VERSION` to pick a release. On Windows it needs a Unix shell
+such as Git Bash. Both the script and npx compare the download with its checksum.
 
-The Claude and Codex adapters both run `runifi mcp` and inherit the controller
-configuration. On macOS, build the binary and run `./target/release/runifi setup install`
-before loading either adapter. New releases include macOS arm64, Linux x64 and Windows x64. Older releases without the Mac archive require a source build. For both clients with APM, use `apm install -g dinglebear-ai/runifi/plugins/unifi`
-instead of a second manual registration.
+### Build it from source
 
-### npm / npx
-
-Run the stdio MCP server or CLI without a manual binary install:
+You need Rust 1.99.1 or newer.
 
 ```bash
-npx -y @dinglebear/runifi --help
-npx -y @dinglebear/runifi mcp
-npx -y @dinglebear/runifi health --json
-```
-
-The npm package downloads `runifi` during `postinstall`. Override download
-behavior only when testing packaging:
-
-| Variable | Purpose |
-|---|---|
-| `UNIFI_RMCP_SKIP_DOWNLOAD=1` | Skip postinstall binary download. |
-| `UNIFI_RMCP_VERSION` or `UNIFI_RMCP_BINARY_VERSION` | Select the GitHub Release tag. |
-| `UNIFI_RMCP_REPO` | Select the GitHub repo used for release downloads. |
-| `UNIFI_RMCP_RELEASE_BASE_URL` | Select a custom release base URL. |
-
-### Build From Source
-
-```bash
-git clone git@github.com:dinglebear-ai/runifi.git
+git clone https://github.com/dinglebear-ai/runifi
 cd runifi
 cargo build --release
 ./target/release/runifi --help
 ```
 
-Minimum supported Rust version: 1.99.1. The Cargo workspace has three members:
-the root `unifi-rmcp` package, `crates/unifi` (reusable core), and `xtask`
-(dev tooling). All members inherit Rust edition 2024 and MSRV 1.99.1 from the
-workspace root.
+## Try it
 
-## Quickstart
+### 1. Create an API key
 
-### 1. Create A UniFi API Key
+In UniFi OS, open **Settings**, then **Admins & Users**, then **API Keys**. Create a
+key and copy it. The key can do what its UniFi account can do, so give that account no
+more rights than you need.
 
-In UniFi OS, go to Settings -> Admins & Users -> API Keys, create a key, and
-copy it into `UNIFI_API_KEY`.
-
-### 2. Configure The Controller
+### 2. Say where your controller is
 
 ```bash
 export UNIFI_URL=https://unifi.local
 export UNIFI_API_KEY=...
-export UNIFI_SITE=default
-export UNIFI_SKIP_TLS_VERIFY=true
 ```
 
-Set `UNIFI_LEGACY=true` only for older non-UDM controllers that do not use the
-`/proxy/network` path prefix.
+Most controllers use a certificate they made themselves, so runifi doesn't check it. If
+yours has a trusted one, also set `UNIFI_SKIP_TLS_VERIFY=false`.
 
-### 3. Run A Safe CLI Call
+Set `UNIFI_LEGACY=true` only for an older controller without UniFi OS, often on port
+`8443`.
+
+### 3. Ask how the network is doing
 
 ```bash
 npx -y @dinglebear/runifi health --json
+npx -y @dinglebear/runifi clients
 ```
 
-### 4. Start Loopback HTTP MCP
+Both only read.
+
+## Connect it to your AI app
+
+There are 2 ways to connect:
+
+- **On the same computer (stdio).** The app starts runifi itself and talks to it
+  directly. This is the simplest way.
+- **Over the network (HTTP).** You start runifi once, and one or more apps connect to
+  its address.
+
+### Claude Code, on the same computer
 
 ```bash
-UNIFI_MCP_HOST=127.0.0.1 npx -y @dinglebear/runifi serve
+claude mcp add unifi \
+  -e UNIFI_URL=https://unifi.local \
+  -e UNIFI_API_KEY=... \
+  -- npx -y @dinglebear/runifi mcp
 ```
 
-In another shell:
-
-```bash
-curl -sf http://127.0.0.1:40030/health
-```
-
-### 5. Make A First MCP Call
-
-```bash
-curl -s -X POST http://127.0.0.1:40030/mcp \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"unifi","arguments":{"action":"health"}}}'
-```
-
-## Client Configuration
-
-### Claude Code Stdio
+Or put it in a project's `.mcp.json`. Don't commit that file with a real key in it:
 
 ```json
 {
   "mcpServers": {
     "unifi": {
       "command": "npx",
-      "args": ["-y", "unifi-rmcp", "mcp"],
+      "args": ["-y", "@dinglebear/runifi", "mcp"],
       "env": {
         "UNIFI_URL": "https://unifi.local",
         "UNIFI_API_KEY": "...",
@@ -201,7 +136,23 @@ curl -s -X POST http://127.0.0.1:40030/mcp \
 }
 ```
 
-### Claude Code HTTP
+### Claude Code, over the network
+
+Start runifi first. This version only answers apps on the same computer, and needs no
+password:
+
+```bash
+UNIFI_MCP_HOST=127.0.0.1 npx -y @dinglebear/runifi serve
+```
+
+Check that it runs, then connect to it:
+
+```bash
+curl -sf http://127.0.0.1:40030/health
+claude mcp add --transport http unifi http://127.0.0.1:40030/mcp
+```
+
+If runifi asks for a password, send it along:
 
 ```json
 {
@@ -217,18 +168,26 @@ curl -s -X POST http://127.0.0.1:40030/mcp \
 }
 ```
 
-### Codex / Labby Gateway
+### Codex
 
-Register UniFi through Labby as an HTTP upstream when sharing one long-running
-server, or run it directly as stdio for local-only use.
+```bash
+codex mcp add unifi -- npx -y @dinglebear/runifi mcp
+```
+
+Or in Codex's `config.toml`:
 
 ```toml
 [mcp_servers.unifi]
 command = "npx"
-args = ["-y", "unifi-rmcp", "mcp"]
+args = ["-y", "@dinglebear/runifi", "mcp"]
 ```
 
-### Generic MCP JSON
+Codex doesn't pass all your environment variables on. The simplest way is to put
+`UNIFI_URL` and `UNIFI_API_KEY` in `~/.unifi-rmcp/.env`, which runifi reads itself.
+
+### Other apps
+
+Most apps accept settings like these, with runifi installed on your computer:
 
 ```json
 {
@@ -241,239 +200,312 @@ args = ["-y", "unifi-rmcp", "mcp"]
 }
 ```
 
-Do not put `UNIFI_API_KEY`, OAuth secrets, passwords, SSH keys, or upstream
-bearer tokens in MCP tool arguments. Use env, config files, or the MCP client's
-secret storage. MCP callers never provide credentials, tokens, keys, or secrets
-as action arguments.
+To share one runifi between several apps, you can also add it to
+[Labby](https://github.com/dinglebear-ai/labby) as an HTTP server.
 
-## Runtime Surfaces
+### Use the plugin
 
-| Surface | Status | Entry point | Purpose |
-|---|---:|---|---|
-| MCP stdio | Supported | `runifi mcp`, `npx -y @dinglebear/runifi mcp` | Local child-process MCP clients. |
-| MCP HTTP | Supported | `runifi serve`, `POST /mcp` | Streamable HTTP MCP for local or shared server deployments. |
-| CLI | Supported | `runifi <command>` | Scriptable parity and debugging. |
-| Prompts | Supported | `network_summary` | Agent prompt for UniFi status summaries. |
-| Resource | Supported | MCP tool schema resource | Client-side schema discovery. |
-| REST API | Not shipped | N/A | UniFi already owns the REST APIs. |
-| Web UI | Not shipped | N/A | UniFi already owns the controller UI. |
+The plugin adds the tools, and a skill that teaches your assistant to use them well. It
+needs `runifi` on your `PATH`. After a build, `./target/release/runifi setup install`
+puts it in `~/.local/bin`.
 
-## MCP Tool Reference
+- Claude Code, from a copy of this repo: `claude --plugin-dir ./plugins/unifi`
+- Claude Code and Codex, with [APM](https://github.com/microsoft/apm):
+  `apm install -g dinglebear-ai/runifi/plugins/unifi`
 
-The MCP server exposes one **atomic tool per runtime capability**. Code Mode can
-search tool names, descriptions, and schemas directly instead of first discovering
-an action string. `crates/unifi/src/capabilities.rs` remains the runtime source
-of truth.
+Use the plugin or add the server by hand, not both, or you get every tool twice. The
+[plugin's README](plugins/unifi/README.md) has more.
 
-| Family | Atomic tools | Mutating |
+### Without an app
+
+You can call a tool by hand to see what it returns:
+
+```bash
+curl -s -X POST http://127.0.0.1:40030/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health","arguments":{}}}'
+```
+
+## What it can do
+
+There is one tool for each thing UniFi can do, 369 in all:
+
+| Tools | How many | Of those, change something |
 |---|---:|---:|
 | `official_*` | 84 | 40 |
 | `unifi_*` | 271 | 133 |
-| Preserved convenience | 8 | 0 |
-| Hybrid aliases | 5 | 0 |
-| RF composites | 1 | 0 |
-| **Total atomic tools** | **369** | **173** |
+| Everyday tools | 8 | 0 |
+| Combined tools | 5 | 0 |
+| Wi-Fi history | 1 | 0 |
+| **Total** | **369** | **173** |
 
-The legacy `unifi` router accepts direct calls for compatibility but is absent from discovery.
+Each tool tells your app what it needs, and whether it only reads or also changes
+something.
 
-### Common atomic tools
+### Tools you will use most
 
-| Tool | Purpose | Key inputs |
+| Tool | What you get | What it needs |
 |---|---|---|
-| `clients` | Connected wired and wireless clients | none |
-| `devices` | APs, switches, gateways | none |
-| `health` | Site/WAN/WLAN health | none |
-| `events` | Recent controller events | optional `limit` |
-| `unifi_get_client_wifi_details` | Current RF state for one wireless client | `client_mac` |
-| `unifi_get_client_stats` | Historical `/stat/report/{granularity}.user` samples | `client_id`; optional `granularity`, `duration`, `start`, `end` |
-| `get_client_rf_history` | Current RF state + historical samples + WiFi events + AP radio context | one of `client_id`, `client_mac`, `ip`; optional range/granularity/AP |
-| `official_list_clients` | Official Network Integration API client inventory | official path/query inputs |
-| `unifi_create_firewall_policy` | Internal controller mutation | query/body inputs; requires admin |
+| `clients` | Everything that is connected, by cable or Wi-Fi | |
+| `devices` | Access points, switches and gateways | |
+| `wlans` | Your Wi-Fi networks and their settings | |
+| `health` | How the site, internet connection and Wi-Fi are doing | |
+| `alarms` | Alarms | |
+| `events` | What happened lately | Can take `limit` |
+| `sysinfo` | Details of the controller | |
+| `me` | The UniFi account behind the API key | |
+| `unifi_get_client_wifi_details` | How good one device's Wi-Fi is now | `client_mac` |
+| `unifi_get_client_stats` | How it was before | `client_id`. Can take `granularity`, `duration`, `start`, `end` |
+| `get_client_rf_history` | Both together, with its comings and goings and the radio of its access point | One of `client_id`, `client_mac`, `ip`. Can take a time range, `granularity` and an access point |
 
-`unifi_get_client_stats` validates granularities `5minutes`, `hourly`,
-`daily`, and `monthly`, then POSTs a historical report request with the
-resolved client MAC, selected attributes, and an epoch-millisecond range.
+`granularity` is `5minutes`, `hourly`, `daily` or `monthly`.
 
-`get_client_rf_history` adds provenance to each normalized sample/event.
-Missing controller telemetry remains missing rather than being inferred. Its
-association/roam history comes from the v2 system log. The legacy
-`/stat/session` endpoint is **hotspot/captive-portal authorization history**,
-not normal WiFi association or roaming history.
+`get_client_rf_history` says where each number came from. If the controller has no
+number, you get none, not a guess. It reads at most 10,000 events and warns you when it
+gets there. To see who was on Wi-Fi when, use this tool: UniFi's `/stat/session` only
+covers guests who signed in on a hotspot page.
 
-### Generated action families
+### The other tools
 
-| Family | Description | Scope behavior |
+| Tools | What they use | Good to know |
 |---|---|---|
-| `official_*` | Documented Network Integration API operations under `/proxy/network/integration/v1`. Path placeholders are explicit atomic-tool inputs. | Reads require `unifi:read`; mutations require `unifi:admin`. |
-| `unifi_*` | Model-backed internal controller operations under `/proxy/network/api/s/{site}` and `/proxy/network/v2/api/site/{site}`. | Reads require `unifi:read`; mutations require `unifi:admin`. |
-| Hybrid aliases | `list_clients`, `list_devices`, `list_networks`, `list_wifi`, `get_system_info`. | Internal by default; `siteId` or `prefer="official"` selects the official backend. |
+| `official_*` | UniFi's documented web API (Network Integration API) | Most need a `siteId`: the long ID of your site. `official_list_sites` shows it |
+| `unifi_*` | What UniFi's own web page uses | Not documented by UniFi, so an update can change it |
+| `list_clients`, `list_devices`, `list_networks`, `list_wifi`, `get_system_info` | Either one | They use the documented API when you pass `siteId` or `prefer="official"` |
 
-The compatibility router remains available as `unifi(action=..., params=...)`
-for existing consumers, but new integrations should use atomic tools.
+There is also an older tool, `unifi`, that takes the name of the action:
+`unifi(action=..., params=...)`. It still works for apps that were set up with it, but
+it is no longer listed. Use the separate tools for anything new.
 
-Endpoint coverage is tracked in `docs/unifi_api_coverage.md`; contract and safe
-live verification are documented in `docs/unifi_endpoint_verification.md`.
+runifi also offers a ready-made prompt, `network_summary`, that asks for an overview of
+the network. Apps can read the description of every tool at
+`unifi://schema/mcp-tool`.
 
-## CLI Reference
+[API coverage](docs/unifi_api_coverage.md) lists what is covered, and
+[how it is checked](docs/unifi_endpoint_verification.md) says how sure we are of it.
 
-The binary calls the same service layer as the MCP tool:
+## Use the command line
 
 ```bash
-runifi clients [--json]
-runifi devices [--json]
-runifi wlans [--json]
-runifi health [--json]
+runifi clients [--json]                 # everything that is connected
+runifi devices [--json]                 # access points, switches and gateways
+runifi wlans [--json]                   # Wi-Fi networks
+runifi health [--json]                  # how the network is doing
 runifi alarms [--json]
-runifi events [--limit N] [--json]
-runifi sysinfo [--json]
-runifi me [--json]
-runifi official_list_clients --param siteId=<uuid> --json
-runifi official_create_network --param siteId=<uuid> --body-json '{"name":"IoT"}' --json
-runifi list_clients --param siteId=<uuid> --json
-runifi doctor [--json]
-runifi setup check [--json]
-runifi setup repair [--json]
-runifi setup install [--json]
+runifi events [--limit N] [--json]      # what happened lately
+runifi sysinfo [--json]                 # details of the controller
+runifi me [--json]                      # the account behind the API key
+
+runifi serve                            # start the server on port 40030
+runifi mcp                              # for an app that starts runifi itself (stdio)
+runifi doctor [--json]                  # check your settings and the connection
+runifi setup check [--json]             # look only: is everything in place?
+runifi setup repair [--json]            # create the settings folder and file
+runifi setup install                    # copy runifi into ~/.local/bin
 runifi setup plugin-hook [--no-repair] [--json]
 ```
 
-Generated actions accept `--param k=v`, `--body-json JSON`, and `--json`.
+Every other tool is a command too. Give it what it needs with `--param`, or
+`--body-json` for a longer piece of JSON:
 
-`setup plugin-hook` is a manual compatibility command. With `--no-repair` it
-checks without installing a binary or repairing appdata. Without that flag it
-can refresh the PATH copy and repair missing setup files. The plugins launch
-stdio directly and do not run hooks.
+```bash
+runifi official_list_clients --param siteId=<uuid> --json
+runifi list_clients --param siteId=<uuid> --json
+runifi official_create_network --param siteId=<uuid> --body-json '{"name":"IoT"}' --json
+```
 
-## Configuration
+The last one changes your network. The command line doesn't ask whether you are sure.
 
-Configuration loads from `config.toml` first, then `UNIFI_*` environment
-variables override it. Host installs read `~/.unifi-rmcp/.env` before loading
-config; containers read `/data/.env`. Process environment overrides both.
+`setup plugin-hook` is left from an older plugin. It copies runifi into `~/.local/bin`,
+runs the check, and repairs if that is needed. With `--no-repair` it only looks.
 
-| Variable | Default | Purpose |
+## Settings
+
+runifi reads its settings from environment variables. To keep them in a file, put them
+in `~/.unifi-rmcp/.env`, or `/data/.env` in a container, one `NAME=value` per line. A
+variable that is already set wins over that file.
+
+Settings can also go in a `config.toml` in the folder you start runifi from.
+Environment variables and the `.env` file win over it. See
+[`config.example.toml`](config.example.toml) and [the settings page](docs/CONFIG.md).
+
+### UniFi
+
+| Setting | Default | What it is |
 |---|---|---|
-| `UNIFI_URL` | unset | Controller base URL, e.g. `https://unifi.local`. |
-| `UNIFI_API_KEY` | unset | API key for the `X-API-KEY` header. |
-| `UNIFI_SITE` | `default` | UniFi site name. |
-| `UNIFI_SITE_ID` | unset | Official API site UUID used by live tests and explicit generated calls. |
-| `UNIFI_SKIP_TLS_VERIFY` | `true` | Skip TLS certificate verification for self-signed controllers. |
-| `UNIFI_LEGACY` | `false` | Legacy controller mode without `/proxy/network` prefix. |
-| `UNIFI_MCP_HOST` | `0.0.0.0` | HTTP bind host. |
-| `UNIFI_MCP_PORT` | `40030` | HTTP bind port. |
-| `UNIFI_MCP_TOKEN` | unset | Static bearer token for HTTP MCP. |
-| `UNIFI_MCP_NO_AUTH` | `false` | Disable auth only for loopback development. |
-| `UNIFI_MCP_DISABLE_HTTP_AUTH` | `false` | Compatibility alias for `UNIFI_MCP_NO_AUTH`. |
-| `UNIFI_NOAUTH` | `false` | Trust an upstream gateway to enforce auth. |
-| `UNIFI_MCP_ALLOWED_HOSTS` | empty | Comma-separated `Host` header allowlist. |
-| `UNIFI_MCP_ALLOWED_ORIGINS` | empty | Comma-separated CORS `Origin` allowlist. |
-| `UNIFI_MCP_PUBLIC_URL` | unset | Public URL for OAuth metadata. |
-| `UNIFI_MCP_AUTH_MODE` | `bearer` | `bearer` or `oauth`. |
-| `UNIFI_MCP_GOOGLE_CLIENT_ID` | unset | Google OAuth client ID. |
-| `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | unset | Google OAuth client secret. |
-| `UNIFI_MCP_AUTH_ADMIN_EMAIL` | unset | Admin email for OAuth bootstrap. |
-| `UNIFI_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | OAuth state database path. |
-| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | Required for OAuth | Stable 32-byte encryption key (64 hex characters); store as a secret, separate from the signing key. |
-| `UNIFI_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | OAuth JWT signing key path. |
-| `UNIFI_MCP_HOME` | `~/.unifi-rmcp` | Appdata dir override; read by `setup` only. |
+| `UNIFI_URL` | empty | The address of your controller, such as `https://unifi.local` |
+| `UNIFI_API_KEY` | empty | The API key from step 1 |
+| `UNIFI_SITE` | `default` | The site to look at, if you have more than one |
+| `UNIFI_SKIP_TLS_VERIFY` | `true` | `true` accepts any certificate. Set it to `false` if your controller has a trusted one |
+| `UNIFI_LEGACY` | `false` | `true` for an older controller without UniFi OS |
+| `UNIFI_SITE_ID` | empty | The long site ID. Only the live tests read it. Tools take `siteId` instead |
 
-`config.toml`-only settings with no environment override: `mcp.server_name`
-and the `[mcp.auth]` TTL, rate-limit, and allowlist fields
-(`access_token_ttl_secs`, `refresh_token_ttl_secs`, `auth_code_ttl_secs`,
-`register_rpm`, `authorize_rpm`, `disable_static_token_with_oauth`,
-`allowed_emails`, `allowed_client_redirect_uris`). See `config.example.toml`.
+### The server
 
-`xtask` endpoint verification reads its own variables that the server never
-touches: `UNIFI_ALLOW_INSECURE_TLS`, `UNIFI_RESOLVE_IP`,
-`UNIFI_VERIFY_TIMEOUT_SECS`, `UNIFI_VERIFY_RATE_LIMIT_MS`,
-`UNIFI_VERIFY_MAX_REQUESTS`, `UNIFI_VERIFY_UNVERIFIED_INTERNAL`.
+These matter when you run `runifi serve`.
 
-## Authentication
-
-Stdio MCP runs as a local trusted child process and does not use HTTP auth.
-
-HTTP MCP auth policy:
-
-| State | Condition | Behavior |
+| Setting | Default | What it is |
 |---|---|---|
-| Loopback dev | `UNIFI_MCP_HOST` starts with `127.` or auth is explicitly disabled on loopback | Local unauthenticated development is allowed. |
-| Mounted bearer | Non-loopback with `UNIFI_MCP_TOKEN` | Requires `Authorization: Bearer <token>` and action scopes. |
-| Mounted OAuth | `UNIFI_MCP_AUTH_MODE=oauth` | Uses Google OAuth/JWT through `labby-auth`. |
-| Trusted gateway | `UNIFI_NOAUTH=true` | Assumes a reverse proxy or gateway already enforced auth. |
+| `UNIFI_MCP_HOST` | `0.0.0.0` | Where it listens. `0.0.0.0` is every network, `127.0.0.1` is only this computer |
+| `UNIFI_MCP_PORT` | `40030` | The port it listens on |
+| `UNIFI_MCP_TOKEN` | empty | The password apps must send to use runifi |
+| `UNIFI_MCP_NO_AUTH` | `false` | `true` turns the password check off |
+| `UNIFI_MCP_DISABLE_HTTP_AUTH` | `false` | An older name for `UNIFI_MCP_NO_AUTH` |
+| `UNIFI_NOAUTH` | `false` | `true` lets runifi start on a network without a password. See [Who can use it](#who-can-use-it) |
+| `UNIFI_MCP_ALLOWED_HOSTS` | empty | Extra host names that apps may use to reach runifi, separated by commas |
+| `UNIFI_MCP_ALLOWED_ORIGINS` | empty | Extra websites that may call runifi from a browser, separated by commas |
+| `UNIFI_MCP_HOME` | `~/.unifi-rmcp` | Another settings folder. Only `runifi setup` reads it |
+| `RUST_LOG` | `info` for the server, `warn` otherwise | How much runifi writes to its log |
 
-`unifi:admin` satisfies `unifi:read`; `unifi:read` does not satisfy mutating
-actions.
+### Sign-in with Google
 
-## Safety And Trust Model
+These matter when you set `UNIFI_MCP_AUTH_MODE=oauth`. Set them as environment
+variables or in the `.env` file, not in `config.toml`. The [sign-in page](docs/OAUTH.md)
+has the steps and more settings.
 
-- UniFi API keys are loaded from config/env only.
-- MCP callers select actions, params, and request bodies, not upstream
-  credentials.
-- Preserved convenience actions are read-oriented.
-- Generated mutating actions require `unifi:admin` in mounted HTTP MCP mode.
-- Unknown actions and malformed generated-action params fail before upstream
-  calls.
-- Non-loopback HTTP deployments must use bearer auth, OAuth, or a trusted
-  authenticated gateway.
-- This bridge does not sandbox UniFi itself. UniFi remains responsible for API
-  permissions and the actual network-side effect of a mutating call.
+| Setting | Default | What it is |
+|---|---|---|
+| `UNIFI_MCP_AUTH_MODE` | `bearer` | `oauth` turns on sign-in with Google |
+| `UNIFI_MCP_PUBLIC_URL` | empty | The address people use to reach runifi |
+| `UNIFI_MCP_GOOGLE_CLIENT_ID` | empty | The client ID from Google |
+| `UNIFI_MCP_GOOGLE_CLIENT_SECRET` | empty | The client secret from Google |
+| `UNIFI_MCP_TOKEN_ENCRYPTION_KEY` | empty | Required. 64 hex digits: create them with `openssl rand -hex 32`, store them with your secrets and don't change them |
+| `UNIFI_MCP_AUTH_ADMIN_EMAIL` | empty | The first Google account that may sign in |
+| `UNIFI_MCP_AUTH_SQLITE_PATH` | `~/.labby/auth.db` | Where sign-ins are stored. In Docker, use `/data/auth.db` |
+| `UNIFI_MCP_AUTH_KEY_PATH` | `~/.labby/auth-jwt.pem` | The key that signs them. In Docker, use `/data/auth-jwt.pem` |
 
-## Architecture
+### npm package
+
+You only need these to test the package itself.
+
+| Setting | What it does |
+|---|---|
+| `UNIFI_RMCP_SKIP_DOWNLOAD=1` | Skips the download during install |
+| `UNIFI_RMCP_VERSION` or `UNIFI_RMCP_BINARY_VERSION` | Picks the release to download |
+| `UNIFI_RMCP_REPO` | Downloads from another GitHub repo |
+| `UNIFI_RMCP_RELEASE_BASE_URL` | Downloads from another address |
+
+## Who can use it
+
+Anyone who can reach runifi can see your network, and may be able to change it. Decide
+who that is:
+
+| How you run it | Who gets in |
+|---|---|
+| `runifi mcp` | The app that started it. It runs as you |
+| `UNIFI_MCP_HOST=127.0.0.1` | Any program on this computer, without a password. This is so even if you set `UNIFI_MCP_TOKEN` |
+| `UNIFI_MCP_TOKEN` is set | Apps that send the header `Authorization: Bearer <token>` |
+| `UNIFI_MCP_AUTH_MODE=oauth` | People who sign in with an allowed Google account, and apps that send `UNIFI_MCP_TOKEN` |
+| `UNIFI_NOAUTH=true` and `UNIFI_MCP_NO_AUTH=true` | Everyone who can reach it. Only do this behind a proxy that asks for a password itself |
+
+runifi listens on every network unless you set `UNIFI_MCP_HOST`. It won't start that way
+without `UNIFI_MCP_TOKEN`, and sign-in with Google needs that token too.
+`UNIFI_NOAUTH=true` lets it start without one, but every call is then refused until you
+also set `UNIFI_MCP_NO_AUTH=true`.
+
+With a password or sign-in there are 2 permissions. `unifi:read` is enough to look.
+Anything that changes your network needs `unifi:admin`, which also allows looking.
+`UNIFI_MCP_TOKEN` gives both, so treat it like an admin password. On your own computer
+without a password, nothing is checked.
+
+## Keep it safe
+
+- There is no undo. A tool that changes something changes your real network at once.
+  Check the site, the device and the change before you say yes.
+- When you change a record, read it first. UniFi may reset what you leave out.
+- Keep API keys and passwords in environment variables, the `.env` file or your AI
+  app's secret storage. Never pass them as input to a tool.
+- UniFi decides what the API key may do. Use an account with no more rights than you
+  need.
+- Before you open runifi to other computers, set a password and put a reverse proxy with
+  TLS (an `https://` address) in front of it. Never put a proxy in front of a runifi that
+  listens on `127.0.0.1`: everyone who reaches the proxy gets in without a password.
+
+runifi only calls the addresses it knows. It doesn't pass on calls to others, hand out
+keys, or keep several people's networks apart.
+
+## Run it with Docker
+
+You need the files of this repo and Docker.
+
+1. Copy `.env.example` to `.env`. Set `UNIFI_URL`, `UNIFI_API_KEY` and a long random
+   `UNIFI_MCP_TOKEN`: `openssl rand -hex 32` makes one.
+2. Create the Docker network once:
+
+   ```bash
+   docker network create unifi-rmcp
+   ```
+
+3. Start it:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d
+   curl -sf http://127.0.0.1:40030/health
+   ```
+
+Other computers on your network can reach the container on port `40030`, with the token.
+Leave `UNIFI_MCP_PORT` at `40030` here: the container expects that port.
+
+Its data is in `~/.unifi-rmcp` on your computer. The container makes user and group 1000
+the owner of that folder.
+
+`/health` says that runifi runs. It doesn't check your controller. Use `runifi health`
+or the `health` tool for that.
+
+`docker compose up -d` builds the image from your copy of the code instead.
+
+## When something goes wrong
+
+Start with `runifi doctor`. It checks your settings and the connection. It only sees
+environment variables and `config.toml`, not `~/.unifi-rmcp/.env`, so it may say that
+`UNIFI_URL` is missing when it is in that file.
+
+| What you see | Why | What to do |
+|---|---|---|
+| `UNIFI_URL` or `UNIFI_API_KEY` is missing | runifi doesn't know your controller | Set it as an environment variable or in `~/.unifi-rmcp/.env` |
+| A certificate or TLS error | The controller uses a certificate it made itself | Set `UNIFI_SKIP_TLS_VERIFY=true`, or give the controller a trusted certificate |
+| Nothing is found on an older controller | It has no UniFi OS | Set `UNIFI_LEGACY=true` |
+| `Refusing to bind MCP server...` | runifi won't start without a password | Set `UNIFI_MCP_TOKEN`, or `UNIFI_MCP_HOST=127.0.0.1` for this computer only |
+| `missing bearer token` or `invalid bearer token` from `/mcp` | The password is missing or wrong | Compare `UNIFI_MCP_TOKEN` with the header your app sends |
+| Your app hangs or reports broken JSON | It started the HTTP server instead | Make the app run `runifi mcp`, not `runifi` |
+| A tool asks for `siteId` | `official_*` tools need the long ID of your site | Look it up with `official_list_sites`, then pass `--param siteId=<uuid>`, or `siteId` in the tool |
+| A change is refused | The sign-in may only look | Use a token or sign-in with `unifi:admin`, and check the rights of the UniFi account |
+
+## How it works
 
 ```text
 Capabilities   (crates/unifi/src/capabilities.rs)   official/internal/hybrid registry
       |
 UnifiClient    (crates/unifi/src/api.rs, client.rs) HTTP path families and transport
       |
-UnifiService   (crates/unifi/src/service.rs)            action execution boundary
+UnifiService   (crates/unifi/src/service.rs)        action execution boundary
       |
-MCP shim       (src/mcp/tools.rs)      JSON args -> service -> Value
-CLI shim       (src/cli.rs)            argv -> service -> stdout
+MCP shim       (src/mcp/tools.rs)                   JSON args -> service -> Value
+CLI shim       (src/cli.rs)                         argv -> service -> stdout
 ```
 
-## Distribution Contract
+The list of capabilities decides everything: each entry becomes a tool and a command. To
+see what exists, look there first. [The full list](docs/INVENTORY.md) says which folder
+holds what.
 
-- `Cargo.toml`, `Cargo.lock`, `packages/unifi-rmcp/package.json`,
-  `.release-please-manifest.json`, and `server.json` must agree on the released
-  version.
-- GitHub Releases publish the `runifi` binary consumed by the npm launcher.
-- The npm package `@dinglebear/runifi` installs the `unifi-rmcp` and `runifi` aliases.
-- Docker images publish under `ghcr.io/dinglebear-ai/runifi`.
-- Both native plugins launch `runifi mcp` over stdio. Keep secrets out of manifests.
-- `plugins/unifi/` ships no Claude Code hooks. `scripts/validate-plugin-layout.sh`
-  and `tests/setup_cli.rs` both fail if a `hooks/` directory or a manifest
-  `hooks` key reappears.
-- The root README is curated. Source of truth for current actions and generated
-  endpoint coverage is `crates/unifi/src/capabilities.rs`, the `data/` inventories,
-  `docs/unifi_api_coverage.md`, and `docs/unifi_endpoint_verification.md`.
+The server answers at `/mcp`, where AI apps connect, and `/health`, which never needs a
+password. UniFi already has a web page and a web API, so runifi adds neither.
 
-## Development
-
-Runifi pins RMCP 3.17.1 and Rust 1.99.1. On trusted self-hosted Linux pushes
-to main, the setup action uses Kache 2.6.1 with the runner's native cache profile
-and configured MinIO endpoint. Pull requests use the credentialless Cargo cache.
-A successful PR does not prove a remote cache hit.
+## Work on the code
 
 ```bash
 cargo fmt --check
-cargo test
 cargo clippy -- -D warnings
+cargo test
 cargo build --release
 npm --prefix packages/unifi-rmcp run check
-```
-
-## Verification
-
-```bash
-npm --prefix packages/unifi-rmcp run check
-cargo check
-cargo test
-cargo clippy -- -D warnings
 just validate-plugin
 cargo run -p xtask -- verify-api-endpoints --mode contract
-git diff --check
 ```
 
-Live read probes require a controller:
+The last one checks every address without a network. To try the reading tools against a
+real controller:
 
 ```bash
 UNIFI_URL=https://<gateway> \
@@ -484,67 +516,73 @@ UNIFI_SKIP_TLS_VERIFY=true \
 cargo run -p xtask -- verify-api-endpoints --mode safe_live
 ```
 
-## Deployment
+These settings are only for that check: `UNIFI_ALLOW_INSECURE_TLS`, `UNIFI_RESOLVE_IP`,
+`UNIFI_VERIFY_TIMEOUT_SECS`, `UNIFI_VERIFY_RATE_LIMIT_MS`, `UNIFI_VERIFY_MAX_REQUESTS`
+and `UNIFI_VERIFY_UNVERIFIED_INTERNAL`.
 
-Use loopback for local development:
+The repo holds 3 Rust packages: `unifi-rmcp`, which is the program, `crates/unifi`, the
+part that talks to UniFi, and `xtask`, which holds helper commands. RMCP is fixed at
+3.17.1 and Rust at 1.99.1. Kache keeps build results between runs on `main` on our own
+Linux runners. Pull requests use the normal Cargo cache without any passwords, so a
+green pull request says nothing about Kache.
 
-```bash
-UNIFI_MCP_HOST=127.0.0.1 runifi serve
-```
+### Files that change together
 
-Use Docker Compose for shared HTTP deployment:
+- `Cargo.toml`, `Cargo.lock`, `packages/unifi-rmcp/package.json`,
+  `.release-please-manifest.json` and `server.json` must have the same version.
+- A GitHub release holds the program that the npm package downloads. Docker images are
+  at `ghcr.io/dinglebear-ai/runifi`.
+- Both plugins start `runifi mcp`. Keep passwords out of their files.
+- `plugins/unifi/` has no hooks. `scripts/validate-plugin-layout.sh` and
+  `tests/setup_cli.rs` fail if a `hooks/` folder or a `hooks` key comes back.
+- This README is written by hand and copied into the npm package: run
+  `node packages/unifi-rmcp/scripts/sync-readme.js` after you change it.
 
-```bash
-cp .env.example .env
-docker compose up -d
-```
+## Names
 
-When binding to a non-loopback address, configure `UNIFI_MCP_TOKEN`,
-`UNIFI_MCP_AUTH_MODE=oauth`, or `UNIFI_NOAUTH=true` behind an authenticated
-gateway.
+The project has a few names, on purpose:
 
-## Troubleshooting
-
-| Symptom | Check |
+| What | Name |
 |---|---|
-| `UNIFI_URL` or `UNIFI_API_KEY` is missing | Set it in env or `~/.unifi-rmcp/.env`. |
-| TLS errors against a UniFi controller | Keep `UNIFI_SKIP_TLS_VERIFY=true` unless the controller has a trusted certificate. |
-| Legacy controller paths fail | Set `UNIFI_LEGACY=true` for older non-UDM controllers. |
-| HTTP `/mcp` returns unauthorized | Set `UNIFI_MCP_TOKEN` and send `Authorization: Bearer <token>`. |
-| Stdio client hangs or logs JSON errors | Ensure client config runs `unifi-rmcp mcp`, not the default HTTP server mode. |
-| Generated official action needs `siteId` | Pass `--param siteId=<uuid>` or MCP `params.siteId`. |
-| Mutating generated action is forbidden | Use an HTTP MCP token/session with `unifi:admin`. |
+| Repository | `dinglebear-ai/runifi` |
+| Command | `runifi` |
+| npm package | `@dinglebear/runifi`, with the commands `runifi` and `unifi-rmcp` |
+| Rust package | `unifi-rmcp` |
+| MCP registry | `ai.dinglebear/runifi` |
+| Settings folder | `~/.unifi-rmcp`, or `/data` in containers |
+| Settings | `UNIFI_*`, `UNIFI_MCP_*`, and `UNIFI_RMCP_*` for the npm package |
 
-## Related Servers
 
-All sibling servers live under the `dinglebear-ai` org.
+## Related servers
 
-- [soma](https://github.com/dinglebear-ai/soma) - RMCP runtime and scaffold for provider-backed MCP servers.
-- [rtailscale](https://github.com/dinglebear-ai/rtailscale) - Tailscale API bridge for devices, users, and tailnet operations.
-- [unraid](https://github.com/dinglebear-ai/unraid) - Unraid monorepo; `unraid-rs/` is the GraphQL bridge (binary `runraid`).
-- [rapprise](https://github.com/dinglebear-ai/rapprise) - Apprise notification fan-out bridge for many delivery backends.
-- [rgotify](https://github.com/dinglebear-ai/rgotify) - Gotify push notification bridge for sends, messages, apps, and clients.
-- [rarcane](https://github.com/dinglebear-ai/rarcane) - Arcane Docker management bridge for containers and related resources.
-- [yarr](https://github.com/dinglebear-ai/yarr) - Media-stack bridge for Sonarr, Radarr, Prowlarr, Plex, and related services.
-- [rytdl](https://github.com/dinglebear-ai/rytdl) - Media download and metadata workflow server.
-- [synapse](https://github.com/dinglebear-ai/synapse) - Local Synapse workflow server for scout and flux actions.
-- [cortex](https://github.com/dinglebear-ai/cortex) - Syslog and homelab log aggregation MCP server.
-- [axon](https://github.com/dinglebear-ai/axon) - RAG, crawl, scrape, extract, and semantic search project.
-- [labby](https://github.com/dinglebear-ai/labby) - Homelab control plane and MCP gateway project.
+More MCP servers from Dinglebear:
 
-## Documentation
+- [labby](https://github.com/dinglebear-ai/labby): puts all your MCP servers behind one address.
+- [rapprise](https://github.com/dinglebear-ai/rapprise): sends notifications through Apprise, to Slack, email, Telegram and many more.
+- [rgotify](https://github.com/dinglebear-ai/rgotify): sends push notifications through Gotify.
+- [rtailscale](https://github.com/dinglebear-ai/rtailscale): manages the devices, users and keys of a Tailscale network.
+- [unraid](https://github.com/dinglebear-ai/unraid): looks after an Unraid server.
+- [rarcane](https://github.com/dinglebear-ai/rarcane): manages Docker containers through Arcane.
+- [synapse](https://github.com/dinglebear-ai/synapse): looks after Docker and files on several computers over SSH.
+- [yarr](https://github.com/dinglebear-ai/yarr): works with Sonarr, Radarr, Prowlarr, Plex and other media apps.
+- [ytdl-rmcp](https://github.com/dinglebear-ai/rytdl): downloads videos and their details.
+- [cortex](https://github.com/dinglebear-ai/cortex): collects and searches the logs of your computers.
+- [axon](https://github.com/dinglebear-ai/axon): reads websites and searches what it found.
+- [lumen](https://github.com/dinglebear-ai/lumen): searches code by meaning, on your own computer.
+- [soma](https://github.com/dinglebear-ai/soma): the base for building servers like these.
 
-- `CLAUDE.md` is the curated local operating guide for contributors and agents.
-- `docs/unifi_api_coverage.md` is the curated API-family and coverage summary.
-- `docs/unifi_endpoint_verification.md` is the curated endpoint verification
-  guide.
-- `docs/SETUP.md` is curated plugin/setup guidance.
-- `docs/OAUTH.md` is curated OAuth setup guidance.
-- `plugins/unifi/skills/unifi/SKILL.md` is the agent usage guide.
-- `data/` inventories are generated/reference inputs for the action registry.
-- `src/` is the source of truth for current action dispatch, config defaults,
-  auth behavior, and CLI parsing.
+## More docs
+
+- [All docs](docs/README.md)
+- [Setup](docs/SETUP.md), step by step.
+- [Sign-in with Google](docs/OAUTH.md).
+- [API coverage](docs/unifi_api_coverage.md): what runifi can reach in UniFi.
+- [How that is checked](docs/unifi_endpoint_verification.md).
+- [The skill](plugins/unifi/skills/unifi/SKILL.md) that teaches an assistant to use it.
 
 ## License
 
-Original Dinglebear-authored portions of this project are licensed under [AGPL-3.0-only](LICENSE). Separate commercial licensing is available for organizations that need terms outside the AGPL. Third-party material remains under its original license. See [LICENSING.md](https://github.com/dinglebear-ai/runifi/blob/main/LICENSING.md).
+The parts written by Dinglebear are licensed under [AGPL-3.0-only](LICENSE). If your
+organization needs other terms, you can get a separate commercial license. Code from
+others keeps its own license. See
+[LICENSING.md](https://github.com/dinglebear-ai/runifi/blob/main/LICENSING.md).

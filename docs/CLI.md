@@ -1,31 +1,41 @@
 ---
-title: "Runifi command-line reference"
+title: "Runifi command line"
 created: 2026-05-13
-updated: 2027-01-01
+updated: 2027-01-02
 status: active
 ---
 
-# Runifi command-line reference
+# Runifi command line
 
-The direct CLI shares the UniFi service and capability registry with MCP. Pass `--json` for machine-readable command output.
+The commands do the same as the tools your AI app gets. Add `--json` to get the raw
+answer.
 
-| Command | Result |
+| Command | What you get |
 | --- | --- |
-| `runifi --help` / `runifi --version` | Command help or version |
-| `runifi clients` / `runifi devices` | Connected clients or network devices |
-| `runifi wlans` / `runifi health` | WLANs or site health |
-| `runifi alarms` / `runifi events --limit 20` | Alerts or recent events |
-| `runifi sysinfo` / `runifi me` | Controller information or current user |
-| `runifi doctor --json` | Preflight diagnostic |
-| `runifi setup check --json` | Local setup check |
-| `runifi setup repair` / `runifi setup install` | Explicit repair or local binary install |
-| `runifi mcp` | MCP stdio transport |
-| `runifi serve` | MCP streamable HTTP |
+| `runifi --help` / `runifi --version` | Help, or the version |
+| `runifi clients` / `runifi devices` | What is connected, or your access points, switches and gateways |
+| `runifi wlans` / `runifi health` | Your Wi-Fi networks, or how the network is doing |
+| `runifi alarms` / `runifi events --limit 20` | Alarms, or what happened lately |
+| `runifi sysinfo` / `runifi me` | Details of the controller, or the account behind your API key |
+| `runifi doctor --json` | A check of your settings and the connection |
+| `runifi setup check --json` | A check of what is installed on this computer |
+| `runifi setup repair` / `runifi setup install` | Create the settings folder and file, or copy runifi into `~/.local/bin` |
+| `runifi mcp` | The server for an app that starts runifi itself (stdio) |
+| `runifi serve` | The server for apps that connect to an address (HTTP) |
 
-Generated actions take their exact registered names and optional `--param key=value`, `--body-json JSON`, and `--limit N`. The body argument must be a JSON object. Example read operation:
+## Every other tool
+
+Each tool is also a command, under exactly the same name. These options give it what it
+needs: `--param key=value`, `--body-json JSON` and `--limit N`. The JSON must be an
+object. This one only reads:
 
 ```sh
 runifi unifi_list_networks --json
 ```
 
-Use [API coverage](unifi_api_coverage.md) and MCP tool discovery to check available names and required parameters. Generated parameters are validated by the capability dispatcher. The direct CLI is a trusted local interface; it does not enforce the HTTP MCP client scopes. Perform mutations only after confirming the intended site, device and change.
+To find names and what they need, look at [API coverage](unifi_api_coverage.md) or at the
+list of tools in your app. runifi checks what you pass before it calls UniFi.
+
+The command line runs as you and doesn't check permissions like `unifi:admin`. It doesn't
+ask whether you are sure either. Before you change something, check the site, the device
+and the change.

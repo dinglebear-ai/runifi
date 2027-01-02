@@ -1,78 +1,83 @@
 ---
-title: "UniFi API Coverage"
+title: "UniFi API coverage"
 created: 2026-07-05
-updated: 2026-09-26
+updated: 2027-01-02
 ---
 
-# UniFi API Coverage
+# UniFi API coverage
 
-## Sources
+What runifi can reach in UniFi, where that list comes from, and how sure we are of it.
 
-- Official Network API: `data/unifi_official_network_v11_1_69.json`
-- Internal endpoint models: `data/unifi_internal_endpoint_models.json`
+## Where the list comes from
 
-## API Families
+- UniFi's documented API: `data/unifi_official_network_v11_1_69.json`
+- The internal endpoints: `data/unifi_internal_endpoint_models.json`
 
-- `official`: documented Network Integration API under `/proxy/network/integration/v1`.
-- `internal`: Network controller APIs under `/proxy/network/api/s/{site}` and `/proxy/network/v2/api/site/{site}`.
-- `hybrid`: convenience actions that use internal actions by default and switch to official API when `siteId` or `prefer="official"` is supplied.
+## The 3 kinds
 
-## Coverage
+- `official`: UniFi's documented Network Integration API, under `/proxy/network/integration/v1`.
+- `internal`: what UniFi's own web page uses, under `/proxy/network/api/s/{site}` and `/proxy/network/v2/api/site/{site}`.
+- `hybrid`: tools that use the internal API, and switch to the documented one when you pass `siteId` or `prefer="official"`.
 
-- Official Network operations targeted: 84.
-- Internal Network reference rows sourced: 180.
-- Internal controller endpoint rows exposed at runtime: 271.
-- Internal reference meta tools accounted but not exposed as controller endpoints: 5.
-- Existing live-verified conveniences preserved as direct tools: clients, devices, wlans, health, alarms, events, sysinfo, me.
-- Hybrid direct tools: 5.
-- RF composite direct tools: 1 (`get_client_rf_history`).
-- Total atomic MCP tools projected from registered capabilities: 369.
-- The legacy `unifi(action=..., params=...)` router remains only as deprecated compatibility behavior and is not included in the 369 atomic-tool count.
+## The counts
 
-## Implementation Status
+| What | How many |
+|---|---:|
+| Official tools | 84 |
+| Internal tools | 271 |
+| Everyday tools, tried on a real controller: `clients`, `devices`, `wlans`, `health`, `alarms`, `events`, `sysinfo`, `me` | 8 |
+| Hybrid tools | 5 |
+| Combined Wi-Fi history: `get_client_rf_history` | 1 |
+| **All MCP tools** | **369** |
 
-| Action | Family | Endpoint | Status |
+- The internal list started from 180 rows of a reference. 5 of those are helpers, not
+  controller endpoints, so they are counted but aren't tools.
+- The older `unifi(action=..., params=...)` tool still works, but isn't in the 369.
+
+## How each one works
+
+| Action | Kind | Endpoint | How |
 |---|---|---|---|
-| `official_*` | official | `/proxy/network/integration/v1/...` | implemented by generic dispatcher |
-| `clients` | internal | `GET /stat/sta` | preserved |
-| `devices` | internal | `GET /stat/device` | preserved |
-| `wlans` | internal | `GET /rest/wlanconf` | preserved |
-| `health` | internal | `GET /stat/health` | preserved |
-| `alarms` | internal | `GET /rest/alarm` | preserved |
-| `events` | internal | `GET /rest/event` | preserved |
-| `sysinfo` | internal | `GET /stat/sysinfo` | preserved |
-| `me` | internal | `GET /proxy/network/api/self` | preserved |
-| `unifi_list_alarms` | internal | `POST /v2/system-log/critical` | generic internal dispatcher |
-| `unifi_get_client_wifi_details` | internal | `GET /stat/sta` | typed direct tool; filters the requested current client locally |
-| `unifi_get_client_stats` | internal | `POST /stat/report/{granularity}.user` | typed direct tool; body carries attrs, client MAC, start, and end |
-| `get_client_rf_history` | composite | client report + `/stat/sta` + `/v2/system-log/all` + `/stat/device` | typed direct tool; correlated RF/client timeline |
-| `unifi_get_network_health` | internal | `GET /stat/health` | generic internal dispatcher |
-| `unifi_list_networks` | internal | `GET /rest/networkconf` | generic internal dispatcher |
-| `unifi_list_port_forwards` | internal | `GET /rest/portforward` | generic internal dispatcher |
-| `unifi_trigger_rf_scan` | internal | `POST /cmd/devmgr` | admin-authorized generic dispatcher |
-| `list_clients` | hybrid | official clients or `clients` | implemented |
-| `list_devices` | hybrid | official devices or `devices` | implemented |
-| `list_networks` | hybrid | official networks or `unifi_list_networks` | implemented |
-| `list_wifi` | hybrid | official WiFi or `wlans` | implemented |
-| `get_system_info` | hybrid | official info or `sysinfo` | implemented |
+| `official_*` | official | `/proxy/network/integration/v1/...` | handled by general code |
+| `clients` | internal | `GET /stat/sta` | its own code, as before |
+| `devices` | internal | `GET /stat/device` | its own code, as before |
+| `wlans` | internal | `GET /rest/wlanconf` | its own code, as before |
+| `health` | internal | `GET /stat/health` | its own code, as before |
+| `alarms` | internal | `GET /rest/alarm` | its own code, as before |
+| `events` | internal | `GET /rest/event` | its own code, as before |
+| `sysinfo` | internal | `GET /stat/sysinfo` | its own code, as before |
+| `me` | internal | `GET /proxy/network/api/self` | its own code, as before |
+| `unifi_list_alarms` | internal | `POST /v2/system-log/critical` | handled by general code |
+| `unifi_get_client_wifi_details` | internal | `GET /stat/sta` | its own code. Reads all devices and picks yours |
+| `unifi_get_client_stats` | internal | `POST /stat/report/{granularity}.user` | its own code. The body holds `attrs`, the MAC address, `start` and `end` |
+| `get_client_rf_history` | combined | client report + `/stat/sta` + `/v2/system-log/all` + `/stat/device` | its own code. Puts everything on one timeline |
+| `unifi_get_network_health` | internal | `GET /stat/health` | handled by general code |
+| `unifi_list_networks` | internal | `GET /rest/networkconf` | handled by general code |
+| `unifi_list_port_forwards` | internal | `GET /rest/portforward` | handled by general code |
+| `unifi_trigger_rf_scan` | internal | `POST /cmd/devmgr` | handled by general code. Needs `unifi:admin` |
+| `list_clients` | hybrid | official clients or `clients` | picks the right API |
+| `list_devices` | hybrid | official devices or `devices` | picks the right API |
+| `list_networks` | hybrid | official networks or `unifi_list_networks` | picks the right API |
+| `list_wifi` | hybrid | official WiFi or `wlans` | picks the right API |
+| `get_system_info` | hybrid | official info or `sysinfo` | picks the right API |
 
-Official endpoint parity means every operation in `data/unifi_official_network_v11_1_69.json` is registered as a capability, has a valid path template, has an auth scope, and is either contract-verified or safe-live verified. Each registered runtime capability is projected as its own MCP tool; atomic dispatch uses the tool name as the capability action, while the deprecated `unifi` router resolves its explicit `action` argument for compatibility. Contract verification is the CI-safe floor; live probing is an operator action.
+**Official.** Every operation in `data/unifi_official_network_v11_1_69.json` is in runifi's list of capabilities, with a right path and a permission. Each was at least checked offline. Every capability is its own MCP tool, and the tool's name is the name of the action. The older `unifi` tool takes that name as `action`. CI only does the offline check. Trying a real controller is up to you.
 
-The internal runtime surface is model-backed by `data/unifi_internal_endpoint_models.json` and exposes only controller endpoint rows with `runtime=true`. The five upstream-style meta helpers remain accounted in the source inventory, but they are not controller endpoints and are not exposed as runtime actions. Generated endpoint tools expose path placeholders directly and generic `query`/`body` fields where applicable; the client-statistics and RF tools use richer typed schemas.
+**Internal.** The tools come from the rows in `data/unifi_internal_endpoint_models.json` that have `runtime=true`. The 5 helpers are in the list too, but they aren't endpoints and can't be called. A generated tool asks for each part of the path by name, and has a general `query` or `body` where needed. The statistics and Wi-Fi history tools describe every field.
 
-Historical client statistics use `POST /stat/report/{granularity}.user`, not GET. The request body contains the selected RF/statistics attributes, normalized client MAC, and Unix-millisecond `start`/`end` bounds. Supported granularities are `5minutes`, `hourly`, `daily`, and `monthly`. `/stat/session` is hotspot/captive-portal authorization history and is not used as normal WiFi association history; RF history correlates connect/disconnect/roam events from `/v2/system-log/all`. System-log correlation paginates using `total_page_count` (or short-page termination) and reports a warning if its 100-page / 10,000-event safety cap is reached.
+**History of a device.** This uses `POST /stat/report/{granularity}.user`, not GET. The body holds the values you want, the MAC address, and `start` and `end` in Unix milliseconds. `granularity` is `5minutes`, `hourly`, `daily` or `monthly`. When a device connected, left or moved to another access point comes from `/v2/system-log/all`. `/stat/session` isn't used for that, because it only covers guests on a hotspot page. The log is read page by page, up to `total_page_count` or a page that isn't full. It stops at 100 pages or 10,000 events, with a warning.
 
-Internal endpoint parity proves capability registration and route construction. Full operation-specific schema parity for every generated endpoint is still broader than the current generic path/query/body projection and remains follow-up work.
+For internal endpoints, the check proves that the tool exists and its address is built right. Not every one describes each of its fields yet. That work is still to do.
 
-## Endpoint Verification
+## Check the endpoints
 
-Run contract verification without network access:
+Without a network:
 
 ```bash
 cargo run -p xtask -- verify-api-endpoints --mode contract
 ```
 
-Run live read probes against a controller with:
+On a real controller, reading only:
 
 ```bash
 UNIFI_URL=https://<gateway> \
@@ -83,33 +88,33 @@ UNIFI_SKIP_TLS_VERIFY=true \
 cargo run -p xtask -- verify-api-endpoints --mode safe_live
 ```
 
-The verifier writes local reports under `target/unifi_verification/`; these reports must not be committed.
+The results go to `target/unifi_verification/`. They must not be committed.
 
-Result interpretation:
+What the results mean:
 
-- `live_ok`: endpoint returned a 2xx response in live mode.
-- `contract_ok`: endpoint is registered, path-valid, auth-scoped, and safe by policy in contract mode.
-- `requires_fixture`: endpoint needs a concrete object ID or fixture before live probing; it is accounted, not live-verified.
-- `unsupported`: reference row is accounted but not exposed as a runtime endpoint.
-- `auth_failed`: API key was rejected or lacks permission.
-- `server_error`: request failed or controller returned 5xx.
-- `skipped`: endpoint was disabled by mode or request budget.
-- `budget_exhausted`: live mode ran out of request budget; this fails verification.
+- `live_ok`: a real controller answered well (2xx).
+- `contract_ok`: checked offline. It is in the list, and its path, permission and rules are right.
+- `requires_fixture`: it needs the ID of something real before it can be tried. Counted, but not tried.
+- `unsupported`: it is in the reference, but isn't a tool.
+- `auth_failed`: the API key was refused or has too few rights.
+- `server_error`: the call failed, or the controller answered with 5xx.
+- `skipped`: this check leaves it out, or the limit of requests was reached.
+- `budget_exhausted`: the limit of requests was reached. The check then fails.
 
-`mutating_live` is reserved for disposable or controlled sites. It is never the default.
+A third mode, `mutating_live`, makes real changes. Only use it on a site you can afford to break. It is never the default.
 
-## Network 11.1.69 and unofficial clients
+## Network 11.1.69 and other projects
 
 The [official specification](https://developer.ui.com/network/v11.1.69/openapi.json)
-has 79 Network operations. The [developer portal](https://developer.ui.com/network/v11.1.69/getnetworksoverviewpage)
-also documents five connector methods. The six additions since 10.3.58 handle hotspot
-guest lookup, revocation and personal Wi-Fi passwords. Refresh the inventory with
+has 79 operations. The [developer portal](https://developer.ui.com/network/v11.1.69/getnetworksoverviewpage)
+also describes 5 connector methods. The 6 that came after 10.3.58 look up
+hotspot guests, end their access and handle personal Wi-Fi passwords. Update the list with
 `cargo run -p xtask -- refresh-official-api`, then run `python3 scripts/network_inputs.py`
-to regenerate path, query, body, enum and discriminator schemas. Five connector
-methods use the bounded connector schema, not a general URL.
+to make the schemas again. The 5 connector methods only take what their schema allows,
+not any URL.
 
-The original 175 controller actions are supplemented by 96 actions. Reference
-contracts, not live traffic, were compared against:
+96 actions were added to the first 175. They were compared with the code of these
+projects, not with a real controller:
 
 - [Art of WiFi](https://github.com/Art-of-WiFi/UniFi-API-client/tree/ed80728):
   site and station management, guest history, tags, settings and AP reports.
@@ -121,14 +126,13 @@ contracts, not live traffic, were compared against:
   NAT, dynamic DNS, Matter, Thread, firewall ordering and traffic routes.
 
 Use `unifi_list_active_clients` with `{"query":{"include_traffic_usage":true}}`.
-Station commands like `unifi_block_client` accept a top-level `mac`; older callers
-can still send it in `body`. Commands are selected by the tool, not arbitrary
-caller-supplied command strings. A full settings update requires the resource
-ID and a controller-compatible body. Read the current record first; do not assume
-that a partial PUT preserves other settings.
+Tools for one device, like `unifi_block_client`, take `mac` directly. Older apps can still
+send it in `body`. The tool decides which command is sent, so nobody can pass their own.
+To update a whole setting you need its ID and a body the controller accepts. Read the
+current record first: don't assume that a partial PUT keeps the other settings.
 
-Unofficial firmware differs by model and version. These are not claims of parity
-with every helper in those projects: controller login, API key or cookie handling,
-privileged account changes, controller firmware installation, arbitrary URL execution,
-and client-local snapshot/comparison helpers are not generated from their APIs.
-Live availability is not inferred from the offline contract report.
+The internal API differs by model and version. runifi doesn't do everything those projects
+do. It leaves out logging in to the controller, handling API keys or cookies, changing
+admin accounts, installing controller firmware, calling any URL, and comparing saved
+copies on your computer. An offline check never means that a tool works on your
+controller.

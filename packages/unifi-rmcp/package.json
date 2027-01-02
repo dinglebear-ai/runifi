@@ -2,7 +2,7 @@
   "name": "@dinglebear/runifi",
   "version": "0.3.0",
   "license": "AGPL-3.0-only",
-  "description": "UniFi Network client, device, WLAN, firewall, and health operations over MCP and CLI.",
+  "description": "Lets your AI app check and manage your UniFi network: devices, Wi-Fi, firewall and health.",
   "homepage": "https://runifi.dinglebear.ai",
   "repository": {
     "type": "git",

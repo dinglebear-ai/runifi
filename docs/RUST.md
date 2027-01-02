@@ -1,13 +1,15 @@
 ---
-title: "Rust build and CI setup"
+title: "Build runifi with Rust"
 created: 2026-05-15
-updated: 2027-01-01
+updated: 2027-01-02
 status: active
 ---
 
-# Rust build and CI setup
+# Build runifi with Rust
 
-The workspace pins Rust **1.99.1** in `rust-toolchain.toml` and declares the same minimum version in its Cargo workspace. The RMCP dependency is pinned to **3.17.1**. These are repository requirements, not the floating stable channel.
+This repo uses Rust **1.99.1**, set in `rust-toolchain.toml`. The Cargo workspace asks for
+the same version as a minimum. RMCP, the MCP library, is fixed at **3.17.1**. Don't
+replace these with "the latest stable".
 
 ```sh
 rustup show active-toolchain
@@ -18,6 +20,10 @@ cargo test --workspace --locked
 cargo run -p xtask -- verify-api-endpoints --mode contract
 ```
 
-Install any required native build prerequisites for the target platform. Keep build artifacts local. CI caching is governed by the repository's setup action; do not configure shared credentials manually or claim cache reuse without measured evidence.
+Your system may need some build tools first. Keep what you build on your own computer.
 
-Check the root README and the release workflows for platform-specific packaging. Contract tests do not require a live UniFi controller.
+The repo's setup action looks after the CI cache. Don't add shared passwords for it by
+hand, and don't claim that it was used without having measured it.
+
+The [README](../README.md) and the release workflows say what is built for each system.
+The endpoint check above needs no UniFi controller.
