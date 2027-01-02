@@ -14,8 +14,8 @@ runifi looks in these places. What comes later wins:
 3. `~/.unifi-rmcp/.env`, or `/data/.env` in a container.
 4. Environment variables.
 
-runifi won't start if the `.env` file is a symlink. `runifi doctor` and `runifi setup`
-don't read the `.env` file.
+runifi won't start if the `.env` file is a symlink. `runifi setup` doesn't read
+the `.env` file.
 
 ## Your controller
 
@@ -44,6 +44,7 @@ don't read the `.env` file.
 Separate several hosts or websites with commas. Keep keys and passwords out of files you
 commit. [Keep it safe](GUARDRAILS.md) explains who gets in with which settings.
 
-Sign-in with Google only reads environment variables and the `.env` file. Other values
-under `[mcp.auth]` in `config.toml` don't change anything: [use these
-instead](OAUTH.md#settings).
+[Sign-in with Google](OAUTH.md#settings) has settings of its own.
+
+`DOCKER_NETWORK` is the Docker network that the Compose files join, `unifi-rmcp` unless
+you change it. Only Docker Compose reads it.

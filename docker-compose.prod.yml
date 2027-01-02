@@ -27,6 +27,8 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      UNIFI_MCP_PORT: "40030"
     ports:
       - "${UNIFI_MCP_PORT:-40030}:40030/tcp"
     volumes:

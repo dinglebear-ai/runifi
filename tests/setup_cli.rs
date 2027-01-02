@@ -145,3 +145,34 @@ fn plugin_ships_no_claude_hooks() {
         );
     }
 }
+
+#[test]
+fn doctor_reads_the_env_file() {
+    let home = tempfile::tempdir().unwrap();
+    let data = home.path().join(".unifi-rmcp");
+    fs::create_dir(&data).unwrap();
+    fs::write(data.join(".env"), "UNIFI_API_KEY=from-env-file\n").unwrap();
+
+    let output = Command::new(unifi_bin())
+        .args(["doctor", "--json"])
+        .current_dir(home.path())
+        .env_clear()
+        .env("HOME", home.path())
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&output.stdout);
+    let checks: serde_json::Value = serde_json::from_str(&text).unwrap();
+    // A container reads /data/.env instead.
+    if std::path::Path::new("/.dockerenv").exists() {
+        return;
+    }
+    let key = checks
+        .as_array()
+        .or_else(|| checks["checks"].as_array())
+        .unwrap()
+        .iter()
+        .find(|check| check["name"] == "UNIFI_API_KEY")
+        .unwrap();
+    assert_eq!(key["ok"], true, "{text}");
+    assert!(!text.contains("from-env-file"));
+}

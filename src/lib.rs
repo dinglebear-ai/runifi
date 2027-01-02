@@ -7,6 +7,7 @@ pub mod app {
 pub mod cli;
 pub mod config;
 pub mod mcp;
+pub mod oauth;
 pub mod setup;
 
 pub use unifi::{UnifiService, actions, capabilities};

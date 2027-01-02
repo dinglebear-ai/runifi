@@ -67,8 +67,6 @@ runifi health --json
 ```
 
 - `setup check` looks at what is installed on this computer.
-- `doctor` checks your settings and the connection. It doesn't read
-  `~/.unifi-rmcp/.env`, so set `UNIFI_URL` and `UNIFI_API_KEY` as environment variables
-  for it.
+- `doctor` checks your settings and the connection.
 - `health` asks your controller, so it needs a working address and key. The `/health`
   address only says that runifi runs.
