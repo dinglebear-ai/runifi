@@ -1,27 +1,33 @@
 ---
-title: "Runifi component inventory"
+title: "Where things are in runifi"
 created: 2026-05-13
-updated: 2027-01-01
+updated: 2027-01-02
 status: active
 ---
 
-# Runifi component inventory
+# Where things are in runifi
 
-| Source | Responsibility |
+| Path | What is in it |
 | --- | --- |
-| `src/main.rs` | CLI and MCP startup, HTTP binding/auth selection |
-| `src/config.rs` | Local settings and environment overrides |
-| `src/cli.rs` | Direct commands and generated-action arguments |
-| `src/setup.rs` | Local setup and repair commands |
-| `src/mcp/` | RMCP tool projection, schemas, dispatch, routes |
-| `crates/unifi/` | Controller client, capability registry, API models and service |
-| `data/` | Official and internal Network endpoint source inventories |
-| `xtask/` | Maintainer tooling and endpoint contract verification |
-| `packages/unifi-rmcp/` | npm launcher |
-| `plugins/unifi/` | Plugin metadata, MCP configuration and agent skill |
+| `src/main.rs` | Starts the command line and the server, and decides where it listens and who gets in |
+| `src/config.rs` | Settings and environment variables |
+| `src/cli.rs` | The commands and their options |
+| `src/setup.rs` | `runifi setup` |
+| `src/mcp/` | The MCP tools, their schemas, and the server's addresses |
+| `crates/unifi/` | The part that talks to the controller, and the list of everything it can do |
+| `data/` | The lists of official and internal UniFi addresses |
+| `xtask/` | Helper commands for maintainers, such as the endpoint check |
+| `packages/unifi-rmcp/` | The npm package, which downloads the right program |
+| `plugins/unifi/` | The plugin: its description, MCP settings and skill |
 
-## Tool families
+## Groups of tools
 
-The MCP server lists and calls atomic registered tools, including the preserved conveniences `health`, `clients`, `devices`, `wlans`, `alarms`, `events`, `sysinfo` and `me`. The `official_*` tools come from the documented Network Integration API; `unifi_*` tools model internal Network controller operations. Hybrid aliases and the RF history tool augment these operations.
+- **Everyday tools:** `health`, `clients`, `devices`, `wlans`, `alarms`, `events`,
+  `sysinfo` and `me`.
+- **`official_*`:** UniFi's documented web API (Network Integration API).
+- **`unifi_*`:** what UniFi's own web page uses.
+- **Combined tools and Wi-Fi history:** use one or more of the above for you.
 
-The old `unifi` tool accepts an explicit action and parameters for legacy consumers; new consumers should use the named operation and its discovered schema. See [API coverage](unifi_api_coverage.md) for authoritative current counts and gaps.
+The older `unifi` tool takes an action and its parameters. It is there for apps that
+already use it. For anything new, use the separate tools and their own schemas.
+[API coverage](unifi_api_coverage.md) has the exact counts and what is missing.

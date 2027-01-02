@@ -301,14 +301,6 @@ ln -sf CLAUDE.md AGENTS.md
 ln -sf CLAUDE.md GEMINI.md
 ```
 
-## Known Doc Debt
-
-`docs/INVENTORY.md`, `docs/repo/REPO.md`, and `docs/mcp/PRE-COMMIT.md` are
-boilerplate copied from `syslog-mcp`/cortex — they reference `skills/syslog/`,
-a SQLite WAL backup script, and a `hooks/scripts/` tree that have never
-existed in this repo. Treat them as untrusted; `src/`, `data/`, and this file
-are authoritative.
-
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
 ## Beads Issue Tracker
 

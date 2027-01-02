@@ -1,22 +1,31 @@
 ---
-title: "Runifi API expansion and limitations"
+title: "What is still missing in runifi"
 created: 2026-05-13
-updated: 2027-01-01
+updated: 2027-01-02
 status: active
 ---
 
-# Runifi API expansion and limitations
+# What is still missing in runifi
 
-The goal is broad UniFi Network coverage with explicit named MCP tools and a stable direct CLI. The capability registry is the shared dispatch boundary.
+The aim is to cover as much of UniFi Network as possible, with one clearly named tool for
+each thing and a steady command line. Everything goes through one list of capabilities.
 
-Current implementation models the documented Network Integration API and runtime-supported internal Network controller endpoints. Convenience and hybrid operations are preserved, including RF/client history. The [API coverage inventory](unifi_api_coverage.md) tracks authoritative counts, modeled endpoints and known exclusions.
+runifi now covers UniFi's documented Network Integration API, and the internal controller
+addresses that work at runtime. The everyday and combined tools, with the Wi-Fi and
+device history, are there too. [API coverage](unifi_api_coverage.md) has the exact counts
+and what is left out.
 
-## Remaining verification and schema work
+## What is left, and what to keep in mind
 
-- Upstream models and endpoint contracts do not prove every controller version, device model, license or permission set supports each operation.
-- Generated endpoints may have generic query/body fields rather than a fully operation-specific schema. Prefer typed parameters when they exist; follow the discovered tool schema.
-- Internal controller APIs are not stable public contracts, so test against supported controller versions and document compatibility gaps.
-- Verify read-only operations on explicitly approved hardware and collect evidence; require explicit operator intent for writes and maintenance actions.
-- Do not add arbitrary HTTP dispatch, unmodeled endpoints, credential brokerage, or support promises for other UniFi applications without a separate design and evidence.
+- A tool in the list doesn't prove that it works on every controller version, device,
+  license or account.
+- Some generated tools take a general `query` or `body` instead of separate fields. Use
+  the separate fields where they exist, and follow the tool's own schema.
+- UniFi can change its internal addresses at any time. Test against the controller
+  versions you support, and write down what doesn't work.
+- Only try the reading tools on hardware you were allowed to use, and keep the results.
+  Changes and maintenance need a clear yes from the person who owns the network.
+- Don't add calls to any address, endpoints that aren't in the list, handing out keys, or
+  support for other UniFi apps without a separate design and proof.
 
-Use the maintained coverage document, contract verifier and tests rather than historical expansion plans for current implementation decisions.
+Decide with the coverage page, the endpoint check and the tests, not with old plans.

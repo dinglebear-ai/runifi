@@ -1,28 +1,34 @@
-# Runifi client plugin
+# UniFi plugin
 
-This plugin exposes the Runifi skill and its existing stdio MCP server. It never
-provisions a controller or starts an HTTP daemon and does not need Claude Code
-hooks. The shared command, `runifi mcp`, works in Claude Code, Codex and APM with
-a Runifi binary already on PATH. Apple Silicon, Linux x86-64 and Windows x86-64 may use a matching release or the npm package
-`@dinglebear/runifi`.
+This plugin gives your AI app the runifi tools, and a skill that teaches it to use them
+well. It works in Claude Code, Codex and APM.
 
-Configure the controller through the Runifi configuration file or inherited
-`UNIFI_*` environment variables. Keep API keys out of plugin manifests. Use
-`runifi setup check --json` to inspect the configuration before connecting.
-For a remote gateway use the separately configured HTTP connector rather than
-this local stdio launcher.
+It needs the `runifi` command on your `PATH`, which it starts with `runifi mcp`. Get it
+from a [release](https://github.com/dinglebear-ai/runifi/releases) or the npm package
+`@dinglebear/runifi`, for Macs with Apple Silicon, Linux (x64) and Windows (x64).
 
-- Claude Code from local checkout: `claude --plugin-dir ./plugins/unifi`.
-- Codex and Claude through APM: `apm install -g dinglebear-ai/runifi/plugins/unifi`.
-  This installs skill files and the stdio MCP registration, not the binary.
-- For a manual Codex registration: `codex mcp add unifi -- runifi mcp`.
-  Copy the skill to `~/.agents/skills/unifi/` if needed. Avoid duplicate MCP
-  registrations.
+Say where your controller is with `UNIFI_*` environment variables or in
+`~/.unifi-rmcp/.env`. Keep API keys out of the plugin's own files. To check what is
+installed, run `runifi setup check --json`.
 
-The versionless native plugin manifests retain their existing identifiers
-(`unifi` in Claude and `rustifi` in Codex). The Agent Plugins portable manifest
-and APM package use `unifi`.
+- **Claude Code, from a copy of this repo:** `claude --plugin-dir ./plugins/unifi`.
+- **Claude Code and Codex, with APM:**
+  `apm install -g dinglebear-ai/runifi/plugins/unifi`. This adds the skill and the
+  server to your app. It doesn't install `runifi` itself.
+- **Codex, by hand:** `codex mcp add unifi -- runifi mcp`. If you want the skill too,
+  copy it to `~/.agents/skills/unifi/`.
 
-The root `skills/unifi/` is canonical. The APM skill copy is kept synchronized
-by the layout validator. Run `bash scripts/validate-plugin-layout.sh` from the
-repo root to validate package files.
+Use one of these, or you get every tool twice. To use a runifi on another computer, don't
+use this plugin: connect your app to its address instead.
+
+The plugin installs nothing, starts no server in the background and has no hooks.
+
+## For people who change it
+
+The plugin is called `unifi` in Claude, `rustifi` in Codex, and `unifi` in the Agent
+Plugins and APM files. Keep those names. The Claude and Codex files have no version, on
+purpose.
+
+Change the skill in `skills/unifi/`, and copy it to `.apm/skills/unifi/`. From the top
+folder of the repo, `bash scripts/validate-plugin-layout.sh` checks that both are the same
+and that the files are right.

@@ -1,25 +1,32 @@
 ---
-title: "Runifi documentation"
+title: "Runifi docs"
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 status: active
 ---
 
-# Runifi documentation
+# Runifi docs
 
-Runifi is the UniFi Network MCP server and CLI. Start with [Setup](SETUP.md); the [root README](../README.md) describes installation and distribution.
+runifi lets your AI app check and manage your UniFi network. New here? Read the
+[main README](../README.md) first, then [Setup](SETUP.md).
 
-| Guide | Use it for |
+| Page | What it helps you with |
 | --- | --- |
-| [CLI](CLI.md) | Direct commands and generated actions |
-| [Configuration](CONFIG.md) | Controller connection and HTTP settings |
-| [OAuth](OAUTH.md) | Authentication behavior and configuration |
-| [Guardrails](GUARDRAILS.md) | Access and operational boundaries |
-| [Inventory](INVENTORY.md) | Source layout and supported tool families |
-| [Rust](RUST.md) | Build and verification commands |
-| [Checklist](CHECKLIST.md) | Release readiness |
-| [Expansion](expansion.md) | Remaining API coverage limitations |
-| [API coverage](unifi_api_coverage.md) | Current endpoint inventory |
-| [Endpoint verification](unifi_endpoint_verification.md) | Contract verification and its limits |
+| [Setup](SETUP.md) | Get runifi running, step by step |
+| [Command line](CLI.md) | Use runifi without an app |
+| [Settings](CONFIG.md) | Every setting and its default |
+| [Sign-in with Google](OAUTH.md) | Let people sign in instead of sharing a password |
+| [Keep it safe](GUARDRAILS.md) | Who gets in, and what to watch out for |
+| [API coverage](unifi_api_coverage.md) | What runifi can reach in UniFi |
+| [Endpoint checks](unifi_endpoint_verification.md) | How that is checked, and what a check doesn't prove |
 
-Historical notes in subdirectories are not authoritative deployment instructions.
+For people who work on the code:
+
+| Page | What it helps you with |
+| --- | --- |
+| [Where things are](INVENTORY.md) | Which folder holds what |
+| [Rust](RUST.md) | Build and check the code |
+| [Release checklist](CHECKLIST.md) | What to check before a release |
+| [What is still missing](expansion.md) | Limits, and work that is left |
+
+`sessions/` and `superpowers/` hold old notes and plans. Don't use them as instructions.
