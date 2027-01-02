@@ -16,7 +16,7 @@ jobs:
     name: Rust
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@cd5c953cfa38f54916f808ab28d8c79f9a5c3802
+    uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
     with:
       tools: nextest
       check-command: ""
@@ -32,7 +32,7 @@ jobs:
     name: TOML Format
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/toml-format.yml@cd5c953cfa38f54916f808ab28d8c79f9a5c3802
+    uses: dinglebear-ai/workflows/.github/workflows/toml-format.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
     with:
       setup-command: bash scripts/check-version-sync.sh
 
@@ -40,7 +40,7 @@ jobs:
     name: Security Audit
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/rust-security.yml@cd5c953cfa38f54916f808ab28d8c79f9a5c3802
+    uses: dinglebear-ai/workflows/.github/workflows/rust-security.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
     with:
       runner-labels-json: '"ci-pool-ops"'
       tool: cargo-audit@0.22.2
@@ -50,7 +50,7 @@ jobs:
     name: npm launcher
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fast-node.yml@cd5c953cfa38f54916f808ab28d8c79f9a5c3802
+    uses: dinglebear-ai/workflows/.github/workflows/fast-node.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
     with:
       enable-cache: false
       install-command: "true"
