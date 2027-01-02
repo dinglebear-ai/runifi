@@ -17,7 +17,9 @@ publish = false
 anyhow.workspace = true
 reqwest = { version = "0.13", default-features = false, features = [
   "json",
-  "rustls", "query", "form",
+  "rustls",
+  "query",
+  "form",
   "cookies",
 ] }
 serde.workspace = true
