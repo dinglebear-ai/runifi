@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0](https://github.com/dinglebear-ai/runifi/compare/v0.3.0...v0.4.0) (2027-01-02)
+
+
+### Features
+
+* add a logo, tool icons and store pictures ([#44](https://github.com/dinglebear-ai/runifi/issues/44)) ([b3e6e01](https://github.com/dinglebear-ai/runifi/commit/b3e6e016e2c80f2301a50d2ec8dc1b09442ffb89))
+
+
+### Bug Fixes
+
+* read sign-in settings from config.toml and keep sign-ins in runifi's folder ([#48](https://github.com/dinglebear-ai/runifi/issues/48)) ([a76055f](https://github.com/dinglebear-ai/runifi/commit/a76055f65f8b98c620b8c9176e548e1a940e5156))
+* **release:** correct Apple Silicon architecture verification ([#42](https://github.com/dinglebear-ai/runifi/issues/42)) ([8597b80](https://github.com/dinglebear-ai/runifi/commit/8597b8085e73da29acb1eb1cacd8f76397708957))
+* **release:** use npm trusted publishing and verify assets on recovery ([#43](https://github.com/dinglebear-ai/runifi/issues/43)) ([1710942](https://github.com/dinglebear-ai/runifi/commit/17109422de50bcaa776182b9a480e8aedbb6f716))
+
+
+### Documentation
+
+* explain runifi in plain English ([#46](https://github.com/dinglebear-ai/runifi/issues/46)) ([ec645df](https://github.com/dinglebear-ai/runifi/commit/ec645df6c03a8fca35d73aaa10aae3b5f7a1a9b0))
+
+
+### CI
+
+* use the shared workflows ([#47](https://github.com/dinglebear-ai/runifi/issues/47)) ([057d0f1](https://github.com/dinglebear-ai/runifi/commit/057d0f1adc889ef1b27a73f24d9f2dff2e4bce58))
+
 ## [0.3.0](https://github.com/dinglebear-ai/runifi/compare/v0.2.5...v0.3.0) (2027-01-01)
 
 ### Features
