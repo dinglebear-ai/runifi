@@ -44,8 +44,11 @@ Never put these in a tool's input or in a file you commit.
 | `UNIFI_MCP_AUTH_REGISTER_REQUESTS_PER_MINUTE` | `register_rpm` | How many apps may register a minute: 20 |
 | `UNIFI_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE` | `authorize_rpm` | How many sign-ins may start a minute: 60 |
 
-Older versions stored sign-ins in `~/.labby`. Files that are already there stay in use. To
-move them, stop runifi and move `auth.db` and `auth-jwt.pem` to `~/.unifi-rmcp`.
+Older versions stored sign-ins in `~/.labby`. Files that are already there stay in use,
+and runifi names them when it starts. If Labby runs on the same computer, those files are
+Labby's own, so leave them there. To give runifi its own, set `UNIFI_MCP_AUTH_SQLITE_PATH`
+and `UNIFI_MCP_AUTH_KEY_PATH`, for example to `/home/you/.unifi-rmcp/auth.db` and
+`/home/you/.unifi-rmcp/auth-jwt.pem`.
 
 Two settings in `config.toml` do nothing, and runifi says so when it starts:
 `allowed_emails` and `disable_static_token_with_oauth`.
