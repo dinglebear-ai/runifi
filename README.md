@@ -214,7 +214,7 @@ puts it in `~/.local/bin`.
   `apm install -g dinglebear-ai/runifi/plugins/unifi`
 
 Use the plugin or add the server by hand, not both, or you get every tool twice. The
-[plugin's README](plugins/unifi/README.md) has more.
+[plugin's README](https://github.com/dinglebear-ai/runifi/blob/main/plugins/unifi/README.md) has more.
 
 ### Without an app
 
@@ -282,8 +282,8 @@ runifi also offers a ready-made prompt, `network_summary`, that asks for an over
 the network. Apps can read the description of every tool at
 `unifi://schema/mcp-tool`.
 
-[API coverage](docs/unifi_api_coverage.md) lists what is covered, and
-[how it is checked](docs/unifi_endpoint_verification.md) says how sure we are of it.
+[API coverage](https://github.com/dinglebear-ai/runifi/blob/main/docs/unifi_api_coverage.md) lists what is covered, and
+[how it is checked](https://github.com/dinglebear-ai/runifi/blob/main/docs/unifi_endpoint_verification.md) says how sure we are of it.
 
 ## Use the command line
 
@@ -328,7 +328,7 @@ variable that is already set wins over that file.
 
 Settings can also go in a `config.toml` in the folder you start runifi from.
 Environment variables and the `.env` file win over it. See
-[`config.example.toml`](config.example.toml) and [the settings page](docs/CONFIG.md).
+[`config.example.toml`](https://github.com/dinglebear-ai/runifi/blob/main/config.example.toml) and [the settings page](https://github.com/dinglebear-ai/runifi/blob/main/docs/CONFIG.md).
 
 ### UniFi
 
@@ -360,7 +360,7 @@ These matter when you run `runifi serve`.
 
 ### Sign-in with Google
 
-These matter when you set `UNIFI_MCP_AUTH_MODE=oauth`. The [sign-in page](docs/OAUTH.md)
+These matter when you set `UNIFI_MCP_AUTH_MODE=oauth`. The [sign-in page](https://github.com/dinglebear-ai/runifi/blob/main/docs/OAUTH.md)
 has the steps and more settings.
 
 | Setting | Default | What it is |
@@ -489,7 +489,7 @@ CLI shim       (src/cli.rs)                         argv -> service -> stdout
 ```
 
 The list of capabilities decides everything: each entry becomes a tool and a command. To
-see what exists, look there first. [The full list](docs/INVENTORY.md) says which folder
+see what exists, look there first. [The full list](https://github.com/dinglebear-ai/runifi/blob/main/docs/INVENTORY.md) says which folder
 holds what.
 
 The server answers at `/mcp`, where AI apps connect, and `/health`, which never needs a
@@ -576,16 +576,16 @@ More MCP servers from Dinglebear:
 
 ## More docs
 
-- [All docs](docs/README.md)
-- [Setup](docs/SETUP.md), step by step.
-- [Sign-in with Google](docs/OAUTH.md).
-- [API coverage](docs/unifi_api_coverage.md): what runifi can reach in UniFi.
-- [How that is checked](docs/unifi_endpoint_verification.md).
-- [The skill](plugins/unifi/skills/unifi/SKILL.md) that teaches an assistant to use it.
+- [All docs](https://github.com/dinglebear-ai/runifi/blob/main/docs/README.md)
+- [Setup](https://github.com/dinglebear-ai/runifi/blob/main/docs/SETUP.md), step by step.
+- [Sign-in with Google](https://github.com/dinglebear-ai/runifi/blob/main/docs/OAUTH.md).
+- [API coverage](https://github.com/dinglebear-ai/runifi/blob/main/docs/unifi_api_coverage.md): what runifi can reach in UniFi.
+- [How that is checked](https://github.com/dinglebear-ai/runifi/blob/main/docs/unifi_endpoint_verification.md).
+- [The skill](https://github.com/dinglebear-ai/runifi/blob/main/plugins/unifi/skills/unifi/SKILL.md) that teaches an assistant to use it.
 
 ## License
 
-The parts written by Dinglebear are licensed under [AGPL-3.0-only](LICENSE). If your
+The parts written by Dinglebear are licensed under [AGPL-3.0-only](https://github.com/dinglebear-ai/runifi/blob/main/LICENSE). If your
 organization needs other terms, you can get a separate commercial license. Code from
 others keeps its own license. See
 [LICENSING.md](https://github.com/dinglebear-ai/runifi/blob/main/LICENSING.md).
