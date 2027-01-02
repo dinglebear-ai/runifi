@@ -1,0 +1,2028 @@
+{
+  "/rest/dynamicdns": {
+    "properties": {
+      "custom_service": {
+        "description": "Custom provider identifier (used by the 'custom' service)",
+        "type": "string"
+      },
+      "host_name": {
+        "description": "Hostname to keep updated (e.g. 'home.example.com')",
+        "type": "string"
+      },
+      "interface": {
+        "description": "WAN interface to track: 'wan' or 'wan2'",
+        "type": "string"
+      },
+      "login": {
+        "description": "Provider account username / login",
+        "type": "string"
+      },
+      "options": {
+        "description": "Extra provider options",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "server": {
+        "description": "Update server host (used by the 'custom' service)",
+        "type": "string"
+      },
+      "service": {
+        "description": "DDNS provider: 'dyndns', 'noip', 'namecheap', 'cloudflare', 'custom', etc.",
+        "type": "string"
+      },
+      "x_password": {
+        "description": "Provider password or API token (secret \u2014 redacted at egress)",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/dynamic_dns.py#DynamicDns/to_controller_create"
+  },
+  "/rest/dynamicdns/{entry_id}": {
+    "properties": {
+      "custom_service": {
+        "description": "Custom provider identifier (used by the 'custom' service)",
+        "type": "string"
+      },
+      "host_name": {
+        "description": "Hostname to keep updated (e.g. 'home.example.com')",
+        "type": "string"
+      },
+      "interface": {
+        "description": "WAN interface to track: 'wan' or 'wan2'",
+        "type": "string"
+      },
+      "login": {
+        "description": "Provider account username / login",
+        "type": "string"
+      },
+      "options": {
+        "description": "Extra provider options",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "server": {
+        "description": "Update server host (used by the 'custom' service)",
+        "type": "string"
+      },
+      "service": {
+        "description": "DDNS provider: 'dyndns', 'noip', 'namecheap', 'cloudflare', 'custom', etc.",
+        "type": "string"
+      },
+      "x_password": {
+        "description": "Provider password or API token (secret \u2014 redacted at egress)",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/dynamic_dns.py#DynamicDns/to_controller_create"
+  },
+  "/rest/networkconf": {
+    "properties": {
+      "auto_scale_enabled": {
+        "description": "Enable automatic DHCP range scaling for this network",
+        "type": "boolean"
+      },
+      "dhcp_relay_enabled": {
+        "description": "Enable DHCP relay instead of local DHCP server",
+        "type": "boolean"
+      },
+      "dhcpd_boot_enabled": {
+        "description": "Enable PXE network boot options in DHCP",
+        "type": "boolean"
+      },
+      "dhcpd_boot_filename": {
+        "description": "PXE boot filename",
+        "type": "string"
+      },
+      "dhcpd_boot_server": {
+        "description": "PXE boot server IP",
+        "type": "string"
+      },
+      "dhcpd_conflict_checking": {
+        "description": "Enable DHCP conflict checking",
+        "type": "boolean"
+      },
+      "dhcpd_dns_1": {
+        "description": "Primary DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_2": {
+        "description": "Secondary DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_3": {
+        "description": "Third DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_4": {
+        "description": "Fourth DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_enabled": {
+        "description": "Enable custom DNS servers in DHCP",
+        "type": "boolean"
+      },
+      "dhcpd_enabled": {
+        "description": "Enable the DHCP server on this network",
+        "type": "boolean"
+      },
+      "dhcpd_gateway": {
+        "description": "Custom DHCP gateway IP",
+        "type": "string"
+      },
+      "dhcpd_gateway_enabled": {
+        "description": "Enable custom DHCP gateway",
+        "type": "boolean"
+      },
+      "dhcpd_ip_1": {
+        "description": "Trusted DHCP server IP for DHCP guard",
+        "type": "string"
+      },
+      "dhcpd_leasetime": {
+        "description": "DHCP lease time in seconds",
+        "type": "integer"
+      },
+      "dhcpd_ntp_1": {
+        "description": "Primary NTP server IPv4 address for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_ntp_2": {
+        "description": "Secondary NTP server IPv4 address for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_ntp_enabled": {
+        "description": "Enable NTP server option in DHCP responses",
+        "type": "boolean"
+      },
+      "dhcpd_start": {
+        "description": "DHCP range start IP address",
+        "type": "string"
+      },
+      "dhcpd_stop": {
+        "description": "DHCP range end IP address",
+        "type": "string"
+      },
+      "dhcpd_tftp_server": {
+        "description": "TFTP server name/IP for DHCP option 150",
+        "type": "string"
+      },
+      "dhcpd_unifi_controller": {
+        "description": "UniFi controller IP for DHCP option 43",
+        "type": "string"
+      },
+      "dhcpd_wins_1": {
+        "description": "Primary WINS server IP for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_wins_2": {
+        "description": "Secondary WINS server IP for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_wins_enabled": {
+        "description": "Enable WINS server option in DHCP responses",
+        "type": "boolean"
+      },
+      "dhcpdv6_allow_slaac": {
+        "description": "Permit SLAAC addressing alongside DHCPv6",
+        "type": "boolean"
+      },
+      "dhcpdv6_dns_1": {
+        "description": "Primary IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_2": {
+        "description": "Secondary IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_3": {
+        "description": "Third IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_4": {
+        "description": "Fourth IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_auto": {
+        "description": "Advertise DNS servers automatically over DHCPv6; when false, at least one of dhcpdv6_dns_1..dhcpdv6_dns_4 must be set",
+        "type": "boolean"
+      },
+      "dhcpdv6_enabled": {
+        "description": "Enable the DHCPv6 server on this network",
+        "type": "boolean"
+      },
+      "dhcpdv6_leasetime": {
+        "description": "DHCPv6 lease time in seconds",
+        "type": "integer"
+      },
+      "dhcpdv6_start": {
+        "description": "Start of the DHCPv6 assignment range (e.g. '::2')",
+        "type": "string"
+      },
+      "dhcpdv6_stop": {
+        "description": "End of the DHCPv6 assignment range (e.g. '::7d1')",
+        "type": "string"
+      },
+      "dhcpguard_enabled": {
+        "description": "Enable DHCP guard (blocks rogue DHCP servers)",
+        "type": "boolean"
+      },
+      "domain_name": {
+        "description": "DNS domain name for the network",
+        "type": "string"
+      },
+      "enabled": {
+        "description": "Whether the network is enabled",
+        "type": "boolean"
+      },
+      "firewall_zone_id": {
+        "description": "V2 firewall-zone ID this network belongs to. These IDs are scoped to the V2 firewall/network tool family \u2014 do not pass Integration API firewall-zone UUIDs. VPN network entries may only use the system-defined Vpn zone; custom-zone assignments are rejected because UniFi does not enforce their policies on tunnel interfaces. Creating a purpose='guest' network requires the built-in Hotspot zone",
+        "type": "string"
+      },
+      "igmp_flood_unknown_multicast": {
+        "description": "Flood unknown multicast traffic to all ports",
+        "type": "boolean"
+      },
+      "igmp_proxy_upstream": {
+        "description": "Enable IGMP proxy on this WAN (upstream side, for IPTV multicast)",
+        "type": "boolean"
+      },
+      "igmp_querier_switches": {
+        "description": "List of switches assigned as IGMP queriers",
+        "items": {},
+        "type": "array"
+      },
+      "igmp_snooping": {
+        "description": "Enable IGMP snooping",
+        "type": "boolean"
+      },
+      "internet_access_enabled": {
+        "description": "Allow this network to access the internet",
+        "type": "boolean"
+      },
+      "ip_subnet": {
+        "description": "IP subnet in host-address-form CIDR (e.g., '192.168.1.1/24')",
+        "type": "string"
+      },
+      "ipv6_aliases": {
+        "description": "Additional IPv6 prefixes on this network's interface ('Additional IPs'), e.g. a ULA alongside a delegated prefix. Replaces the whole list \u2014 pass every prefix you want to keep",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "ipv6_client_address_assignment": {
+        "description": "How LAN clients get addresses: 'slaac' or 'dhcpv6'",
+        "type": "string"
+      },
+      "ipv6_enabled": {
+        "description": "Enable IPv6 on the WAN uplink",
+        "type": "boolean"
+      },
+      "ipv6_interface_type": {
+        "description": "LAN IPv6 addressing mode: 'none', 'static', or 'pd' (prefix delegation). Switching a delegated ('pd') network to 'static' drops its delegated prefix",
+        "type": "string"
+      },
+      "ipv6_pd_auto_prefixid_enabled": {
+        "description": "Auto-assign the prefix ID; set False to pin ipv6_pd_prefixid",
+        "type": "boolean"
+      },
+      "ipv6_pd_interface": {
+        "description": "WAN interface the prefix is delegated from (e.g. 'wan', 'wan2')",
+        "type": "string"
+      },
+      "ipv6_pd_prefixid": {
+        "description": "Per-network prefix ID within the delegated prefix (hex, e.g. '50')",
+        "type": "string"
+      },
+      "ipv6_pd_start": {
+        "description": "Start of the address range within the delegated prefix (e.g. '::2')",
+        "type": "string"
+      },
+      "ipv6_pd_stop": {
+        "description": "End of the address range within the delegated prefix (e.g. '::7d1')",
+        "type": "string"
+      },
+      "ipv6_ra_enabled": {
+        "description": "Enable IPv6 router advertisements on this network",
+        "type": "boolean"
+      },
+      "ipv6_ra_preferred_lifetime": {
+        "description": "Router Advertisement preferred lifetime in seconds",
+        "type": "integer"
+      },
+      "ipv6_ra_priority": {
+        "description": "Router Advertisement router preference: 'high', 'medium', or 'low'",
+        "type": "string"
+      },
+      "ipv6_setting_preference": {
+        "description": "IPv6 settings source: 'auto' or 'manual'",
+        "type": "string"
+      },
+      "ipv6_subnet": {
+        "description": "Static LAN IPv6 address of the gateway on this network and its prefix length in CIDR form (e.g. 'fd00:0:0:50::1/64'); used when ipv6_interface_type is 'static'",
+        "type": "string"
+      },
+      "ipv6_wan_delegation_type": {
+        "description": "IPv6 prefix-delegation type: 'none', 'pd', 'single_network', or 'static'",
+        "type": "string"
+      },
+      "mac_override_enabled": {
+        "description": "Enable MAC-address clone/override on the WAN interface",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Network name",
+        "type": "string"
+      },
+      "network_isolation_enabled": {
+        "description": "Enable network isolation (corporate networks only)",
+        "type": "boolean"
+      },
+      "purpose": {
+        "description": "Network purpose/type: corporate, guest, wan, vlan-only, vpn-client, vpn-server",
+        "type": "string"
+      },
+      "report_wan_event": {
+        "description": "Report WAN failover/preempt events to the event log",
+        "type": "boolean"
+      },
+      "upnp_lan_enabled": {
+        "description": "Enable UPnP on this network",
+        "type": "boolean"
+      },
+      "vlan": {
+        "description": "VLAN ID (if VLAN is enabled)",
+        "type": "string"
+      },
+      "vlan_enabled": {
+        "description": "Whether VLAN tagging is enabled",
+        "type": "boolean"
+      },
+      "wan_dhcpv6_pd_size": {
+        "description": "DHCPv6 prefix-delegation size (prefix length, e.g. 64)",
+        "type": "integer"
+      },
+      "wan_dhcpv6_pd_size_auto": {
+        "description": "Auto-negotiate the DHCPv6 prefix-delegation size",
+        "type": "boolean"
+      },
+      "wan_dns1": {
+        "description": "Primary WAN IPv4 DNS server (required when wan_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_dns2": {
+        "description": "Secondary WAN IPv4 DNS server (when wan_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_dns_preference": {
+        "description": "WAN DNS source: 'auto' (from ISP) or 'manual'",
+        "type": "string"
+      },
+      "wan_failover_priority": {
+        "description": "Failover priority (lower value = higher priority)",
+        "type": "integer"
+      },
+      "wan_ip_aliases": {
+        "description": "Secondary IP aliases on the WAN interface",
+        "items": {},
+        "type": "array"
+      },
+      "wan_ipv6_dns1": {
+        "description": "Primary WAN IPv6 DNS server (when wan_ipv6_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_ipv6_dns2": {
+        "description": "Secondary WAN IPv6 DNS server (when wan_ipv6_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_ipv6_dns_preference": {
+        "description": "WAN IPv6 DNS source: 'auto' (from ISP) or 'manual'",
+        "type": "string"
+      },
+      "wan_load_balance_type": {
+        "description": "Dual-WAN mode: 'failover-only' or 'weighted' (load balance)",
+        "type": "string"
+      },
+      "wan_load_balance_weight": {
+        "description": "Load-balance weight for this WAN (0-100; used when type is 'weighted')",
+        "type": "integer"
+      },
+      "wan_networkgroup": {
+        "description": "Physical WAN port group: 'WAN' (primary) or 'WAN2' (secondary)",
+        "type": "string"
+      },
+      "wan_sla": {
+        "description": "Controller WAN-SLA configuration ID used for this uplink's failover health checks",
+        "type": "string"
+      },
+      "wan_smartq_enabled": {
+        "description": "Enable Smart Queues (QoS / bufferbloat shaping) on this WAN",
+        "type": "boolean"
+      },
+      "wan_type": {
+        "description": "WAN IPv4 addressing type: 'dhcp', 'static', 'pppoe', or 'disabled'",
+        "type": "string"
+      },
+      "wan_type_v6": {
+        "description": "WAN IPv6 addressing type (e.g. 'disabled', 'dhcpv6', 'slaac', 'static', 'pppoe')",
+        "type": "string"
+      },
+      "wan_vlan_enabled": {
+        "description": "Enable VLAN tagging on the WAN uplink (some ISPs require it)",
+        "type": "boolean"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/networks.py#Network/to_controller_create"
+  },
+  "/rest/networkconf/{config_id}": {
+    "properties": {
+      "auto_scale_enabled": {
+        "description": "Enable automatic DHCP range scaling for this network",
+        "type": "boolean"
+      },
+      "dhcp_relay_enabled": {
+        "description": "Enable DHCP relay instead of local DHCP server",
+        "type": "boolean"
+      },
+      "dhcpd_boot_enabled": {
+        "description": "Enable PXE network boot options in DHCP",
+        "type": "boolean"
+      },
+      "dhcpd_boot_filename": {
+        "description": "PXE boot filename",
+        "type": "string"
+      },
+      "dhcpd_boot_server": {
+        "description": "PXE boot server IP",
+        "type": "string"
+      },
+      "dhcpd_conflict_checking": {
+        "description": "Enable DHCP conflict checking",
+        "type": "boolean"
+      },
+      "dhcpd_dns_1": {
+        "description": "Primary DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_2": {
+        "description": "Secondary DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_3": {
+        "description": "Third DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_4": {
+        "description": "Fourth DNS server IPv4 address for DHCP clients; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpd_dns_enabled": {
+        "description": "Enable custom DNS servers in DHCP",
+        "type": "boolean"
+      },
+      "dhcpd_enabled": {
+        "description": "Enable the DHCP server on this network",
+        "type": "boolean"
+      },
+      "dhcpd_gateway": {
+        "description": "Custom DHCP gateway IP",
+        "type": "string"
+      },
+      "dhcpd_gateway_enabled": {
+        "description": "Enable custom DHCP gateway",
+        "type": "boolean"
+      },
+      "dhcpd_ip_1": {
+        "description": "Trusted DHCP server IP for DHCP guard",
+        "type": "string"
+      },
+      "dhcpd_leasetime": {
+        "description": "DHCP lease time in seconds",
+        "type": "integer"
+      },
+      "dhcpd_ntp_1": {
+        "description": "Primary NTP server IPv4 address for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_ntp_2": {
+        "description": "Secondary NTP server IPv4 address for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_ntp_enabled": {
+        "description": "Enable NTP server option in DHCP responses",
+        "type": "boolean"
+      },
+      "dhcpd_start": {
+        "description": "DHCP range start IP address",
+        "type": "string"
+      },
+      "dhcpd_stop": {
+        "description": "DHCP range end IP address",
+        "type": "string"
+      },
+      "dhcpd_tftp_server": {
+        "description": "TFTP server name/IP for DHCP option 150",
+        "type": "string"
+      },
+      "dhcpd_unifi_controller": {
+        "description": "UniFi controller IP for DHCP option 43",
+        "type": "string"
+      },
+      "dhcpd_wins_1": {
+        "description": "Primary WINS server IP for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_wins_2": {
+        "description": "Secondary WINS server IP for DHCP clients",
+        "type": "string"
+      },
+      "dhcpd_wins_enabled": {
+        "description": "Enable WINS server option in DHCP responses",
+        "type": "boolean"
+      },
+      "dhcpdv6_allow_slaac": {
+        "description": "Permit SLAAC addressing alongside DHCPv6",
+        "type": "boolean"
+      },
+      "dhcpdv6_dns_1": {
+        "description": "Primary IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_2": {
+        "description": "Secondary IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_3": {
+        "description": "Third IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_4": {
+        "description": "Fourth IPv6 DNS server advertised to clients when dhcpdv6_dns_auto is false; an empty string clears the slot",
+        "type": "string"
+      },
+      "dhcpdv6_dns_auto": {
+        "description": "Advertise DNS servers automatically over DHCPv6; when false, at least one of dhcpdv6_dns_1..dhcpdv6_dns_4 must be set",
+        "type": "boolean"
+      },
+      "dhcpdv6_enabled": {
+        "description": "Enable the DHCPv6 server on this network",
+        "type": "boolean"
+      },
+      "dhcpdv6_leasetime": {
+        "description": "DHCPv6 lease time in seconds",
+        "type": "integer"
+      },
+      "dhcpdv6_start": {
+        "description": "Start of the DHCPv6 assignment range (e.g. '::2')",
+        "type": "string"
+      },
+      "dhcpdv6_stop": {
+        "description": "End of the DHCPv6 assignment range (e.g. '::7d1')",
+        "type": "string"
+      },
+      "dhcpguard_enabled": {
+        "description": "Enable DHCP guard (blocks rogue DHCP servers)",
+        "type": "boolean"
+      },
+      "domain_name": {
+        "description": "DNS domain name for the network",
+        "type": "string"
+      },
+      "enabled": {
+        "description": "Whether the network is enabled",
+        "type": "boolean"
+      },
+      "firewall_zone_id": {
+        "description": "V2 firewall-zone ID this network belongs to. These IDs are scoped to the V2 firewall/network tool family \u2014 do not pass Integration API firewall-zone UUIDs. VPN network entries may only use the system-defined Vpn zone; custom-zone assignments are rejected because UniFi does not enforce their policies on tunnel interfaces. Creating a purpose='guest' network requires the built-in Hotspot zone",
+        "type": "string"
+      },
+      "igmp_flood_unknown_multicast": {
+        "description": "Flood unknown multicast traffic to all ports",
+        "type": "boolean"
+      },
+      "igmp_proxy_upstream": {
+        "description": "Enable IGMP proxy on this WAN (upstream side, for IPTV multicast)",
+        "type": "boolean"
+      },
+      "igmp_querier_switches": {
+        "description": "List of switches assigned as IGMP queriers",
+        "items": {},
+        "type": "array"
+      },
+      "igmp_snooping": {
+        "description": "Enable IGMP snooping",
+        "type": "boolean"
+      },
+      "internet_access_enabled": {
+        "description": "Allow this network to access the internet",
+        "type": "boolean"
+      },
+      "ip_subnet": {
+        "description": "IP subnet in host-address-form CIDR (e.g., '192.168.1.1/24')",
+        "type": "string"
+      },
+      "ipv6_aliases": {
+        "description": "Additional IPv6 prefixes on this network's interface ('Additional IPs'), e.g. a ULA alongside a delegated prefix. Replaces the whole list \u2014 pass every prefix you want to keep",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "ipv6_client_address_assignment": {
+        "description": "How LAN clients get addresses: 'slaac' or 'dhcpv6'",
+        "type": "string"
+      },
+      "ipv6_enabled": {
+        "description": "Enable IPv6 on the WAN uplink",
+        "type": "boolean"
+      },
+      "ipv6_interface_type": {
+        "description": "LAN IPv6 addressing mode: 'none', 'static', or 'pd' (prefix delegation). Switching a delegated ('pd') network to 'static' drops its delegated prefix",
+        "type": "string"
+      },
+      "ipv6_pd_auto_prefixid_enabled": {
+        "description": "Auto-assign the prefix ID; set False to pin ipv6_pd_prefixid",
+        "type": "boolean"
+      },
+      "ipv6_pd_interface": {
+        "description": "WAN interface the prefix is delegated from (e.g. 'wan', 'wan2')",
+        "type": "string"
+      },
+      "ipv6_pd_prefixid": {
+        "description": "Per-network prefix ID within the delegated prefix (hex, e.g. '50')",
+        "type": "string"
+      },
+      "ipv6_pd_start": {
+        "description": "Start of the address range within the delegated prefix (e.g. '::2')",
+        "type": "string"
+      },
+      "ipv6_pd_stop": {
+        "description": "End of the address range within the delegated prefix (e.g. '::7d1')",
+        "type": "string"
+      },
+      "ipv6_ra_enabled": {
+        "description": "Enable IPv6 router advertisements on this network",
+        "type": "boolean"
+      },
+      "ipv6_ra_preferred_lifetime": {
+        "description": "Router Advertisement preferred lifetime in seconds",
+        "type": "integer"
+      },
+      "ipv6_ra_priority": {
+        "description": "Router Advertisement router preference: 'high', 'medium', or 'low'",
+        "type": "string"
+      },
+      "ipv6_setting_preference": {
+        "description": "IPv6 settings source: 'auto' or 'manual'",
+        "type": "string"
+      },
+      "ipv6_subnet": {
+        "description": "Static LAN IPv6 address of the gateway on this network and its prefix length in CIDR form (e.g. 'fd00:0:0:50::1/64'); used when ipv6_interface_type is 'static'",
+        "type": "string"
+      },
+      "ipv6_wan_delegation_type": {
+        "description": "IPv6 prefix-delegation type: 'none', 'pd', 'single_network', or 'static'",
+        "type": "string"
+      },
+      "mac_override_enabled": {
+        "description": "Enable MAC-address clone/override on the WAN interface",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Network name",
+        "type": "string"
+      },
+      "network_isolation_enabled": {
+        "description": "Enable network isolation (corporate networks only)",
+        "type": "boolean"
+      },
+      "purpose": {
+        "description": "Network purpose/type: corporate, guest, wan, vlan-only, vpn-client, vpn-server",
+        "type": "string"
+      },
+      "report_wan_event": {
+        "description": "Report WAN failover/preempt events to the event log",
+        "type": "boolean"
+      },
+      "upnp_lan_enabled": {
+        "description": "Enable UPnP on this network",
+        "type": "boolean"
+      },
+      "vlan": {
+        "description": "VLAN ID (if VLAN is enabled)",
+        "type": "string"
+      },
+      "vlan_enabled": {
+        "description": "Whether VLAN tagging is enabled",
+        "type": "boolean"
+      },
+      "wan_dhcpv6_pd_size": {
+        "description": "DHCPv6 prefix-delegation size (prefix length, e.g. 64)",
+        "type": "integer"
+      },
+      "wan_dhcpv6_pd_size_auto": {
+        "description": "Auto-negotiate the DHCPv6 prefix-delegation size",
+        "type": "boolean"
+      },
+      "wan_dns1": {
+        "description": "Primary WAN IPv4 DNS server (required when wan_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_dns2": {
+        "description": "Secondary WAN IPv4 DNS server (when wan_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_dns_preference": {
+        "description": "WAN DNS source: 'auto' (from ISP) or 'manual'",
+        "type": "string"
+      },
+      "wan_failover_priority": {
+        "description": "Failover priority (lower value = higher priority)",
+        "type": "integer"
+      },
+      "wan_ip_aliases": {
+        "description": "Secondary IP aliases on the WAN interface",
+        "items": {},
+        "type": "array"
+      },
+      "wan_ipv6_dns1": {
+        "description": "Primary WAN IPv6 DNS server (when wan_ipv6_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_ipv6_dns2": {
+        "description": "Secondary WAN IPv6 DNS server (when wan_ipv6_dns_preference='manual')",
+        "type": "string"
+      },
+      "wan_ipv6_dns_preference": {
+        "description": "WAN IPv6 DNS source: 'auto' (from ISP) or 'manual'",
+        "type": "string"
+      },
+      "wan_load_balance_type": {
+        "description": "Dual-WAN mode: 'failover-only' or 'weighted' (load balance)",
+        "type": "string"
+      },
+      "wan_load_balance_weight": {
+        "description": "Load-balance weight for this WAN (0-100; used when type is 'weighted')",
+        "type": "integer"
+      },
+      "wan_networkgroup": {
+        "description": "Physical WAN port group: 'WAN' (primary) or 'WAN2' (secondary)",
+        "type": "string"
+      },
+      "wan_sla": {
+        "description": "Controller WAN-SLA configuration ID used for this uplink's failover health checks",
+        "type": "string"
+      },
+      "wan_smartq_enabled": {
+        "description": "Enable Smart Queues (QoS / bufferbloat shaping) on this WAN",
+        "type": "boolean"
+      },
+      "wan_type": {
+        "description": "WAN IPv4 addressing type: 'dhcp', 'static', 'pppoe', or 'disabled'",
+        "type": "string"
+      },
+      "wan_type_v6": {
+        "description": "WAN IPv6 addressing type (e.g. 'disabled', 'dhcpv6', 'slaac', 'static', 'pppoe')",
+        "type": "string"
+      },
+      "wan_vlan_enabled": {
+        "description": "Enable VLAN tagging on the WAN uplink (some ISPs require it)",
+        "type": "boolean"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/networks.py#Network/to_controller_create"
+  },
+  "/rest/portconf": {
+    "properties": {
+      "autoneg": {
+        "description": "Negotiate the link; false pins it to speed and full_duplex",
+        "type": "boolean"
+      },
+      "dot1x_ctrl": {
+        "description": "802.1X control: force_authorized, auto, force_unauthorized, mac_based, multi_host",
+        "type": "string"
+      },
+      "excluded_networkconf_ids": {
+        "description": "Network IDs excluded when tagged_vlan_mgmt is 'custom'",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "flow_control_enabled": {
+        "description": "Enable flow control (pause frames) on ports using this profile",
+        "type": "boolean"
+      },
+      "forward": {
+        "description": "Forwarding mode: all (trunk), native (access), or customize (selective trunk). The controller rewrites this to agree with tagged_vlan_mgmt, so an access port needs forward='native' together with tagged_vlan_mgmt='block_all'",
+        "type": "string"
+      },
+      "full_duplex": {
+        "description": "Full duplex when autoneg is false",
+        "type": "boolean"
+      },
+      "isolation": {
+        "description": "Enable port isolation (blocks inter-client traffic)",
+        "type": "boolean"
+      },
+      "lldpmed_enabled": {
+        "description": "Enable LLDP-MED on ports using this profile",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Profile name",
+        "type": "string"
+      },
+      "native_networkconf_id": {
+        "description": "Native network/VLAN ID for untagged traffic",
+        "type": "string"
+      },
+      "poe_mode": {
+        "description": "PoE mode: auto, off, pasv24, passthrough",
+        "type": "string"
+      },
+      "speed": {
+        "description": "Link speed in Mbps when autoneg is false",
+        "type": "integer"
+      },
+      "stormctrl_bcast_enabled": {
+        "description": "Enable broadcast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_bcast_rate": {
+        "description": "Broadcast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stormctrl_mcast_enabled": {
+        "description": "Enable multicast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_mcast_rate": {
+        "description": "Multicast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stormctrl_ucast_enabled": {
+        "description": "Enable unknown-unicast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_ucast_rate": {
+        "description": "Unknown-unicast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stp_bpdu_guard_enabled": {
+        "description": "Shut the port if it receives a BPDU (paired with stp_edge_state for Edge ports)",
+        "type": "boolean"
+      },
+      "stp_edge_state": {
+        "description": "STP edge state: 'enabled' for end-device (Edge) ports, 'disabled' for uplinks",
+        "type": "string"
+      },
+      "stp_port_mode": {
+        "description": "Enable STP on this port",
+        "type": "boolean"
+      },
+      "stp_uplink": {
+        "description": "Treat the port as an STP uplink (Infrastructure ports)",
+        "type": "boolean"
+      },
+      "tagged_networkconf_ids": {
+        "description": "List of tagged VLAN network IDs",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "tagged_vlan_mgmt": {
+        "description": "Tagged VLAN Management \u2014 decides whether the port trunks: 'auto' (allow all), 'block_all' (access port), or 'custom' (only tagged_networkconf_ids, minus excluded_networkconf_ids)",
+        "type": "string"
+      },
+      "voice_networkconf_id": {
+        "description": "Voice VLAN network ID",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/switch.py#PortProfile/to_controller_create"
+  },
+  "/rest/portconf/{profile_id}": {
+    "properties": {
+      "autoneg": {
+        "description": "Negotiate the link; false pins it to speed and full_duplex",
+        "type": "boolean"
+      },
+      "dot1x_ctrl": {
+        "description": "802.1X control: force_authorized, auto, force_unauthorized, mac_based, multi_host",
+        "type": "string"
+      },
+      "excluded_networkconf_ids": {
+        "description": "Network IDs excluded when tagged_vlan_mgmt is 'custom'",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "flow_control_enabled": {
+        "description": "Enable flow control (pause frames) on ports using this profile",
+        "type": "boolean"
+      },
+      "forward": {
+        "description": "Forwarding mode: all (trunk), native (access), or customize (selective trunk). The controller rewrites this to agree with tagged_vlan_mgmt, so an access port needs forward='native' together with tagged_vlan_mgmt='block_all'",
+        "type": "string"
+      },
+      "full_duplex": {
+        "description": "Full duplex when autoneg is false",
+        "type": "boolean"
+      },
+      "isolation": {
+        "description": "Enable port isolation (blocks inter-client traffic)",
+        "type": "boolean"
+      },
+      "lldpmed_enabled": {
+        "description": "Enable LLDP-MED on ports using this profile",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Profile name",
+        "type": "string"
+      },
+      "native_networkconf_id": {
+        "description": "Native network/VLAN ID for untagged traffic",
+        "type": "string"
+      },
+      "poe_mode": {
+        "description": "PoE mode: auto, off, pasv24, passthrough",
+        "type": "string"
+      },
+      "speed": {
+        "description": "Link speed in Mbps when autoneg is false",
+        "type": "integer"
+      },
+      "stormctrl_bcast_enabled": {
+        "description": "Enable broadcast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_bcast_rate": {
+        "description": "Broadcast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stormctrl_mcast_enabled": {
+        "description": "Enable multicast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_mcast_rate": {
+        "description": "Multicast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stormctrl_ucast_enabled": {
+        "description": "Enable unknown-unicast storm control on ports using this profile",
+        "type": "boolean"
+      },
+      "stormctrl_ucast_rate": {
+        "description": "Unknown-unicast storm-control packet-rate limit in packets per second (0-14,880,000)",
+        "type": "integer"
+      },
+      "stp_bpdu_guard_enabled": {
+        "description": "Shut the port if it receives a BPDU (paired with stp_edge_state for Edge ports)",
+        "type": "boolean"
+      },
+      "stp_edge_state": {
+        "description": "STP edge state: 'enabled' for end-device (Edge) ports, 'disabled' for uplinks",
+        "type": "string"
+      },
+      "stp_port_mode": {
+        "description": "Enable STP on this port",
+        "type": "boolean"
+      },
+      "stp_uplink": {
+        "description": "Treat the port as an STP uplink (Infrastructure ports)",
+        "type": "boolean"
+      },
+      "tagged_networkconf_ids": {
+        "description": "List of tagged VLAN network IDs",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "tagged_vlan_mgmt": {
+        "description": "Tagged VLAN Management \u2014 decides whether the port trunks: 'auto' (allow all), 'block_all' (access port), or 'custom' (only tagged_networkconf_ids, minus excluded_networkconf_ids)",
+        "type": "string"
+      },
+      "voice_networkconf_id": {
+        "description": "Voice VLAN network ID",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/switch.py#PortProfile/to_controller_create"
+  },
+  "/rest/wlanconf": {
+    "properties": {
+      "ap_group_ids": {
+        "description": "AP group IDs that this WLAN broadcasts on",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "ap_group_mode": {
+        "description": "Whether the WLAN broadcasts on all APs (all) or only specific groups (groups)",
+        "type": "string"
+      },
+      "dtim_mode": {
+        "description": "DTIM interval mode: default, custom",
+        "type": "string"
+      },
+      "dtim_na": {
+        "description": "DTIM interval for 5GHz radio (1\u2013255)",
+        "type": "integer"
+      },
+      "dtim_ng": {
+        "description": "DTIM interval for 2.4GHz radio (1\u2013255)",
+        "type": "integer"
+      },
+      "enabled": {
+        "description": "Whether the WLAN is active",
+        "type": "boolean"
+      },
+      "fast_roaming_enabled": {
+        "description": "Enable 802.11r fast BSS transition",
+        "type": "boolean"
+      },
+      "group_rekey": {
+        "description": "Group key rotation interval in seconds (0=disabled)",
+        "type": "integer"
+      },
+      "guest_policy": {
+        "description": "Controller-dependent legacy guest-policy flag. Current UniFi versions may silently ignore writes; confirmed MCP writes report it as dropped when it does not persist. Configure guest isolation with firewall zones/policies rather than relying on this flag alone.",
+        "type": "boolean"
+      },
+      "hide_ssid": {
+        "description": "Whether to hide the SSID from broadcasts",
+        "type": "boolean"
+      },
+      "iapp_enabled": {
+        "description": "Enable Inter-AP communication protocol",
+        "type": "boolean"
+      },
+      "l2_isolation": {
+        "description": "Enable L2 client isolation within this WLAN",
+        "type": "boolean"
+      },
+      "mac_filter_enabled": {
+        "description": "Enable MAC address filtering on this WLAN",
+        "type": "boolean"
+      },
+      "mac_filter_list": {
+        "description": "List of MAC addresses for the filter",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "mac_filter_policy": {
+        "description": "MAC filter policy: allow (whitelist) or deny (blacklist)",
+        "type": "string"
+      },
+      "mcastenhance_enabled": {
+        "description": "Convert multicast to unicast per client (controller field: mcastenhance_enabled)",
+        "type": "boolean"
+      },
+      "minrate_na_data_rate_kbps": {
+        "description": "Minimum data rate for 5GHz in kbps",
+        "type": "integer"
+      },
+      "minrate_na_enabled": {
+        "description": "Enable minimum data rate for 5GHz",
+        "type": "boolean"
+      },
+      "minrate_ng_data_rate_kbps": {
+        "description": "Minimum data rate for 2.4GHz in kbps",
+        "type": "integer"
+      },
+      "minrate_ng_enabled": {
+        "description": "Enable minimum data rate for 2.4GHz",
+        "type": "boolean"
+      },
+      "minrate_setting_preference": {
+        "description": "Minimum data-rate mode: auto or manual",
+        "type": "string"
+      },
+      "name": {
+        "description": "SSID name (wireless network name broadcast to clients)",
+        "type": "string"
+      },
+      "networkconf_id": {
+        "description": "Network configuration ID (controller field: networkconf_id)",
+        "type": "string"
+      },
+      "pmf_mode": {
+        "description": "Protected Management Frames mode: disabled, optional, required",
+        "type": "string"
+      },
+      "proxy_arp": {
+        "description": "Enable proxy ARP for wireless clients",
+        "type": "boolean"
+      },
+      "roaming_assistant_6e_enabled": {
+        "description": "Enable the roaming assistant on 6GHz (disconnects clients below the RSSI threshold)",
+        "type": "boolean"
+      },
+      "roaming_assistant_6e_rssi": {
+        "description": "6GHz roaming assistant RSSI threshold in dBm (negative, e.g. -88)",
+        "type": "integer"
+      },
+      "roaming_assistant_na_enabled": {
+        "description": "Enable the roaming assistant on 5GHz (disconnects clients below the RSSI threshold)",
+        "type": "boolean"
+      },
+      "roaming_assistant_na_rssi": {
+        "description": "5GHz roaming assistant RSSI threshold in dBm (negative, e.g. -77)",
+        "type": "integer"
+      },
+      "rrm_enabled": {
+        "description": "Enable 802.11k Radio Resource Management (neighbour reports for assisted roaming)",
+        "type": "boolean"
+      },
+      "schedule": {
+        "description": "Legacy compact WLAN schedule rules (for example, mon-fri|0100-0700)",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "schedule_enabled": {
+        "description": "Enable WLAN schedule (time-based on/off)",
+        "type": "boolean"
+      },
+      "schedule_reversed": {
+        "description": "Invert the controller's interpretation of the configured WLAN schedule windows",
+        "type": "boolean"
+      },
+      "schedule_with_duration": {
+        "description": "Recurring WLAN schedule windows with duration_minutes, optional name, start_days_of_week, start_hour, and start_minute",
+        "items": {},
+        "type": "array"
+      },
+      "security": {
+        "description": "Security protocol: open, wpa-psk, wpa2-psk, wpa3, wpapsk, wep",
+        "type": "string"
+      },
+      "uapsd_enabled": {
+        "description": "Enable Unscheduled Automatic Power Save Delivery",
+        "type": "boolean"
+      },
+      "usergroup_id": {
+        "description": "User group ID applied to this WLAN",
+        "type": "string"
+      },
+      "vlan": {
+        "description": "VLAN ID (controller field: vlan)",
+        "type": "integer"
+      },
+      "wlan_band": {
+        "description": "Restrict WLAN to specific band: both, 2g, 5g",
+        "type": "string"
+      },
+      "wpa3_support": {
+        "description": "Enable WPA3 support",
+        "type": "boolean"
+      },
+      "wpa3_transition": {
+        "description": "Enable WPA3 transition mode (WPA2+WPA3)",
+        "type": "boolean"
+      },
+      "x_passphrase": {
+        "description": "WPA passphrase (required when security is not 'open')",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/wlans.py#Wlan/to_controller_create"
+  },
+  "/rest/wlanconf/{wlan_id}": {
+    "properties": {
+      "ap_group_ids": {
+        "description": "AP group IDs that this WLAN broadcasts on",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "ap_group_mode": {
+        "description": "Whether the WLAN broadcasts on all APs (all) or only specific groups (groups)",
+        "type": "string"
+      },
+      "dtim_mode": {
+        "description": "DTIM interval mode: default, custom",
+        "type": "string"
+      },
+      "dtim_na": {
+        "description": "DTIM interval for 5GHz radio (1\u2013255)",
+        "type": "integer"
+      },
+      "dtim_ng": {
+        "description": "DTIM interval for 2.4GHz radio (1\u2013255)",
+        "type": "integer"
+      },
+      "enabled": {
+        "description": "Whether the WLAN is active",
+        "type": "boolean"
+      },
+      "fast_roaming_enabled": {
+        "description": "Enable 802.11r fast BSS transition",
+        "type": "boolean"
+      },
+      "group_rekey": {
+        "description": "Group key rotation interval in seconds (0=disabled)",
+        "type": "integer"
+      },
+      "guest_policy": {
+        "description": "Controller-dependent legacy guest-policy flag. Current UniFi versions may silently ignore writes; confirmed MCP writes report it as dropped when it does not persist. Configure guest isolation with firewall zones/policies rather than relying on this flag alone.",
+        "type": "boolean"
+      },
+      "hide_ssid": {
+        "description": "Whether to hide the SSID from broadcasts",
+        "type": "boolean"
+      },
+      "iapp_enabled": {
+        "description": "Enable Inter-AP communication protocol",
+        "type": "boolean"
+      },
+      "l2_isolation": {
+        "description": "Enable L2 client isolation within this WLAN",
+        "type": "boolean"
+      },
+      "mac_filter_enabled": {
+        "description": "Enable MAC address filtering on this WLAN",
+        "type": "boolean"
+      },
+      "mac_filter_list": {
+        "description": "List of MAC addresses for the filter",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "mac_filter_policy": {
+        "description": "MAC filter policy: allow (whitelist) or deny (blacklist)",
+        "type": "string"
+      },
+      "mcastenhance_enabled": {
+        "description": "Convert multicast to unicast per client (controller field: mcastenhance_enabled)",
+        "type": "boolean"
+      },
+      "minrate_na_data_rate_kbps": {
+        "description": "Minimum data rate for 5GHz in kbps",
+        "type": "integer"
+      },
+      "minrate_na_enabled": {
+        "description": "Enable minimum data rate for 5GHz",
+        "type": "boolean"
+      },
+      "minrate_ng_data_rate_kbps": {
+        "description": "Minimum data rate for 2.4GHz in kbps",
+        "type": "integer"
+      },
+      "minrate_ng_enabled": {
+        "description": "Enable minimum data rate for 2.4GHz",
+        "type": "boolean"
+      },
+      "minrate_setting_preference": {
+        "description": "Minimum data-rate mode: auto or manual",
+        "type": "string"
+      },
+      "name": {
+        "description": "SSID name (wireless network name broadcast to clients)",
+        "type": "string"
+      },
+      "networkconf_id": {
+        "description": "Network configuration ID (controller field: networkconf_id)",
+        "type": "string"
+      },
+      "pmf_mode": {
+        "description": "Protected Management Frames mode: disabled, optional, required",
+        "type": "string"
+      },
+      "proxy_arp": {
+        "description": "Enable proxy ARP for wireless clients",
+        "type": "boolean"
+      },
+      "roaming_assistant_6e_enabled": {
+        "description": "Enable the roaming assistant on 6GHz (disconnects clients below the RSSI threshold)",
+        "type": "boolean"
+      },
+      "roaming_assistant_6e_rssi": {
+        "description": "6GHz roaming assistant RSSI threshold in dBm (negative, e.g. -88)",
+        "type": "integer"
+      },
+      "roaming_assistant_na_enabled": {
+        "description": "Enable the roaming assistant on 5GHz (disconnects clients below the RSSI threshold)",
+        "type": "boolean"
+      },
+      "roaming_assistant_na_rssi": {
+        "description": "5GHz roaming assistant RSSI threshold in dBm (negative, e.g. -77)",
+        "type": "integer"
+      },
+      "rrm_enabled": {
+        "description": "Enable 802.11k Radio Resource Management (neighbour reports for assisted roaming)",
+        "type": "boolean"
+      },
+      "schedule": {
+        "description": "Legacy compact WLAN schedule rules (for example, mon-fri|0100-0700)",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "schedule_enabled": {
+        "description": "Enable WLAN schedule (time-based on/off)",
+        "type": "boolean"
+      },
+      "schedule_reversed": {
+        "description": "Invert the controller's interpretation of the configured WLAN schedule windows",
+        "type": "boolean"
+      },
+      "schedule_with_duration": {
+        "description": "Recurring WLAN schedule windows with duration_minutes, optional name, start_days_of_week, start_hour, and start_minute",
+        "items": {},
+        "type": "array"
+      },
+      "security": {
+        "description": "Security protocol: open, wpa-psk, wpa2-psk, wpa3, wpapsk, wep",
+        "type": "string"
+      },
+      "uapsd_enabled": {
+        "description": "Enable Unscheduled Automatic Power Save Delivery",
+        "type": "boolean"
+      },
+      "usergroup_id": {
+        "description": "User group ID applied to this WLAN",
+        "type": "string"
+      },
+      "vlan": {
+        "description": "VLAN ID (controller field: vlan)",
+        "type": "integer"
+      },
+      "wlan_band": {
+        "description": "Restrict WLAN to specific band: both, 2g, 5g",
+        "type": "string"
+      },
+      "wpa3_support": {
+        "description": "Enable WPA3 support",
+        "type": "boolean"
+      },
+      "wpa3_transition": {
+        "description": "Enable WPA3 transition mode (WPA2+WPA3)",
+        "type": "boolean"
+      },
+      "x_passphrase": {
+        "description": "WPA passphrase (required when security is not 'open')",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/wlans.py#Wlan/to_controller_create"
+  },
+  "/v2/apgroups": {
+    "properties": {
+      "device_macs": {
+        "description": "List of AP MAC addresses in this group",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "name": {
+        "description": "AP group name",
+        "type": "string"
+      },
+      "wlan_group_ids": {
+        "description": "List of WLAN group IDs assigned to this AP group",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/ap_group.py#ApGroup/to_controller_create"
+  },
+  "/v2/apgroups/{group_id}": {
+    "properties": {
+      "device_macs": {
+        "description": "List of AP MAC addresses in this group",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "name": {
+        "description": "AP group name",
+        "type": "string"
+      },
+      "wlan_group_ids": {
+        "description": "List of WLAN group IDs assigned to this AP group",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/ap_group.py#ApGroup/to_controller_create"
+  },
+  "/v2/firewall-policies": {
+    "properties": {
+      "action": {
+        "description": "Policy action: ALLOW, BLOCK, REJECT",
+        "type": "string"
+      },
+      "connection_state_type": {
+        "description": "Connection state matching mode: ALL, RESPOND_ONLY, CUSTOM",
+        "type": "string"
+      },
+      "connection_states": {
+        "description": "Connection states to match when connection_state_type=CUSTOM",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "create_allow_respond": {
+        "description": "Auto-create return traffic rule for ALLOW policies",
+        "type": "boolean"
+      },
+      "description": {
+        "description": "Free-text policy description; an empty string clears it on update",
+        "type": "string"
+      },
+      "destination": {
+        "description": "Destination targeting (zone_id + matching_target)",
+        "type": "object"
+      },
+      "enabled": {
+        "description": "Whether the policy is active",
+        "type": "boolean"
+      },
+      "icmp_typename": {
+        "description": "ICMP type name",
+        "type": "string"
+      },
+      "icmp_v6_typename": {
+        "description": "ICMPv6 type name",
+        "type": "string"
+      },
+      "index": {
+        "description": "Rule priority/order (lower = evaluated first)",
+        "type": "integer"
+      },
+      "ip_version": {
+        "description": "IP version: BOTH, IPV4, IPV6",
+        "type": "string"
+      },
+      "logging": {
+        "description": "Enable logging for matched traffic",
+        "type": "boolean"
+      },
+      "match_ip_sec": {
+        "description": "Match IPSec traffic",
+        "type": "boolean"
+      },
+      "match_opposite_protocol": {
+        "description": "Match opposite protocol",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Policy name",
+        "type": "string"
+      },
+      "protocol": {
+        "description": "Protocol to match (e.g. 'all', 'tcp', 'udp', 'icmp')",
+        "type": "string"
+      },
+      "schedule": {
+        "description": "Schedule object (e.g. {'mode': 'ALWAYS'})",
+        "type": "object"
+      },
+      "source": {
+        "description": "Source targeting (zone_id + matching_target)",
+        "type": "object"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/firewall.py#FirewallRule/to_controller_create"
+  },
+  "/v2/firewall-policies/{policy_id}": {
+    "properties": {
+      "action": {
+        "description": "Policy action: ALLOW, BLOCK, REJECT",
+        "type": "string"
+      },
+      "connection_state_type": {
+        "description": "Connection state matching mode: ALL, RESPOND_ONLY, CUSTOM",
+        "type": "string"
+      },
+      "connection_states": {
+        "description": "Connection states to match when connection_state_type=CUSTOM",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "create_allow_respond": {
+        "description": "Auto-create return traffic rule for ALLOW policies",
+        "type": "boolean"
+      },
+      "description": {
+        "description": "Free-text policy description; an empty string clears it on update",
+        "type": "string"
+      },
+      "destination": {
+        "description": "Destination targeting (zone_id + matching_target)",
+        "type": "object"
+      },
+      "enabled": {
+        "description": "Whether the policy is active",
+        "type": "boolean"
+      },
+      "icmp_typename": {
+        "description": "ICMP type name",
+        "type": "string"
+      },
+      "icmp_v6_typename": {
+        "description": "ICMPv6 type name",
+        "type": "string"
+      },
+      "index": {
+        "description": "Rule priority/order (lower = evaluated first)",
+        "type": "integer"
+      },
+      "ip_version": {
+        "description": "IP version: BOTH, IPV4, IPV6",
+        "type": "string"
+      },
+      "logging": {
+        "description": "Enable logging for matched traffic",
+        "type": "boolean"
+      },
+      "match_ip_sec": {
+        "description": "Match IPSec traffic",
+        "type": "boolean"
+      },
+      "match_opposite_protocol": {
+        "description": "Match opposite protocol",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Policy name",
+        "type": "string"
+      },
+      "protocol": {
+        "description": "Protocol to match (e.g. 'all', 'tcp', 'udp', 'icmp')",
+        "type": "string"
+      },
+      "schedule": {
+        "description": "Schedule object (e.g. {'mode': 'ALWAYS'})",
+        "type": "object"
+      },
+      "source": {
+        "description": "Source targeting (zone_id + matching_target)",
+        "type": "object"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/firewall.py#FirewallRule/to_controller_create"
+  },
+  "/v2/nat": {
+    "properties": {
+      "description": {
+        "description": "Rule name shown in the UI",
+        "type": "string"
+      },
+      "destination_filter": {
+        "description": "Destination match: filter_type, invert_address, invert_port plus the selector the type uses",
+        "type": "object"
+      },
+      "enabled": {
+        "description": "Whether the rule is active",
+        "type": "boolean"
+      },
+      "exclude": {
+        "description": "Exclude matches from translation (unverified)",
+        "type": "boolean"
+      },
+      "in_interface": {
+        "description": "Inbound network _id (DNAT)",
+        "type": "string"
+      },
+      "ip_address": {
+        "description": "Translation target address (DNAT, SNAT)",
+        "type": "string"
+      },
+      "ip_version": {
+        "description": "'IPV4' or 'IPV6'",
+        "type": "string"
+      },
+      "logging": {
+        "description": "Log matches",
+        "type": "boolean"
+      },
+      "out_interface": {
+        "description": "Outbound network _id (SNAT, MASQUERADE)",
+        "type": "string"
+      },
+      "port": {
+        "description": "Translation target port, e.g. '53' or '1000-2000'",
+        "type": "string"
+      },
+      "pppoe_use_base_interface": {
+        "description": "Match on the PPPoE base interface (PPPoE WAN only, unverified)",
+        "type": "boolean"
+      },
+      "protocol": {
+        "description": "Match protocol; 'tcp_udp' and 'all' observed, other controller spellings pass through",
+        "type": "string"
+      },
+      "rule_index": {
+        "description": "Unique ordering index (NAT is first-match); assigned on create when omitted",
+        "type": "integer"
+      },
+      "source_filter": {
+        "description": "Source match: filter_type, invert_address, invert_port plus the selector the type uses",
+        "type": "object"
+      },
+      "type": {
+        "description": "Rule type: 'DNAT', 'SNAT' or 'MASQUERADE'",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/nat.py#NatRule/to_controller_create"
+  },
+  "/v2/nat/{rule_id}": {
+    "properties": {
+      "description": {
+        "description": "Rule name shown in the UI",
+        "type": "string"
+      },
+      "destination_filter": {
+        "description": "Destination match: filter_type, invert_address, invert_port plus the selector the type uses",
+        "type": "object"
+      },
+      "enabled": {
+        "description": "Whether the rule is active",
+        "type": "boolean"
+      },
+      "exclude": {
+        "description": "Exclude matches from translation (unverified)",
+        "type": "boolean"
+      },
+      "in_interface": {
+        "description": "Inbound network _id (DNAT)",
+        "type": "string"
+      },
+      "ip_address": {
+        "description": "Translation target address (DNAT, SNAT)",
+        "type": "string"
+      },
+      "ip_version": {
+        "description": "'IPV4' or 'IPV6'",
+        "type": "string"
+      },
+      "logging": {
+        "description": "Log matches",
+        "type": "boolean"
+      },
+      "out_interface": {
+        "description": "Outbound network _id (SNAT, MASQUERADE)",
+        "type": "string"
+      },
+      "port": {
+        "description": "Translation target port, e.g. '53' or '1000-2000'",
+        "type": "string"
+      },
+      "pppoe_use_base_interface": {
+        "description": "Match on the PPPoE base interface (PPPoE WAN only, unverified)",
+        "type": "boolean"
+      },
+      "protocol": {
+        "description": "Match protocol; 'tcp_udp' and 'all' observed, other controller spellings pass through",
+        "type": "string"
+      },
+      "rule_index": {
+        "description": "Unique ordering index (NAT is first-match); assigned on create when omitted",
+        "type": "integer"
+      },
+      "source_filter": {
+        "description": "Source match: filter_type, invert_address, invert_port plus the selector the type uses",
+        "type": "object"
+      },
+      "type": {
+        "description": "Rule type: 'DNAT', 'SNAT' or 'MASQUERADE'",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/nat.py#NatRule/to_controller_create"
+  },
+  "/v2/object-oriented-network-config": {
+    "properties": {
+      "enabled": {
+        "description": "Whether the policy is active",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Policy name",
+        "type": "string"
+      },
+      "qos": {
+        "description": "Bandwidth limiting configuration (includes qos_enabled)",
+        "type": "object"
+      },
+      "route": {
+        "description": "VPN routing configuration (includes route_enabled)",
+        "type": "object"
+      },
+      "secure": {
+        "description": "Internet access and app blocking configuration",
+        "type": "object"
+      },
+      "target_type": {
+        "description": "Target type: CLIENTS or GROUPS",
+        "type": "string"
+      },
+      "targets": {
+        "description": "List of target MAC addresses or group IDs",
+        "items": {},
+        "type": "array"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/oon.py#OonPolicy/to_controller_create"
+  },
+  "/v2/object-oriented-network-config/{policy_id}": {
+    "properties": {
+      "enabled": {
+        "description": "Whether the policy is active",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "Policy name",
+        "type": "string"
+      },
+      "qos": {
+        "description": "Bandwidth limiting configuration (includes qos_enabled)",
+        "type": "object"
+      },
+      "route": {
+        "description": "VPN routing configuration (includes route_enabled)",
+        "type": "object"
+      },
+      "secure": {
+        "description": "Internet access and app blocking configuration",
+        "type": "object"
+      },
+      "target_type": {
+        "description": "Target type: CLIENTS or GROUPS",
+        "type": "string"
+      },
+      "targets": {
+        "description": "List of target MAC addresses or group IDs",
+        "items": {},
+        "type": "array"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/oon.py#OonPolicy/to_controller_create"
+  },
+  "/v2/qos-rules": {
+    "properties": {
+      "bandwidth_limit_kbps": {
+        "description": "Bandwidth limit in Kilobits per second",
+        "type": "integer"
+      },
+      "direction": {
+        "description": "Direction of traffic affected: upload or download",
+        "type": "string"
+      },
+      "dscp_value": {
+        "description": "DSCP value to match/set (0-63)",
+        "type": "integer"
+      },
+      "enabled": {
+        "description": "Whether the rule is enabled",
+        "type": "boolean"
+      },
+      "interface": {
+        "description": "Network interface the rule applies to (e.g., 'WAN', 'LAN')",
+        "type": "string"
+      },
+      "name": {
+        "description": "Descriptive name for the QoS rule",
+        "type": "string"
+      },
+      "priority": {
+        "description": "QoS rule priority (V2 API field)",
+        "type": "integer"
+      },
+      "rate_max_down": {
+        "description": "Maximum download rate in kbps (V2 API field)",
+        "type": "integer"
+      },
+      "rate_max_up": {
+        "description": "Maximum upload rate in kbps (V2 API field)",
+        "type": "integer"
+      },
+      "target_ip_address": {
+        "description": "Specific IP address to target",
+        "type": "string"
+      },
+      "target_subnet": {
+        "description": "Subnet (CIDR notation) to target",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/qos.py#QosRule/to_controller_create"
+  },
+  "/v2/qos-rules/{rule_id}": {
+    "properties": {
+      "bandwidth_limit_kbps": {
+        "description": "Bandwidth limit in Kilobits per second",
+        "type": "integer"
+      },
+      "direction": {
+        "description": "Direction of traffic affected: upload or download",
+        "type": "string"
+      },
+      "dscp_value": {
+        "description": "DSCP value to match/set (0-63)",
+        "type": "integer"
+      },
+      "enabled": {
+        "description": "Whether the rule is enabled",
+        "type": "boolean"
+      },
+      "interface": {
+        "description": "Network interface the rule applies to (e.g., 'WAN', 'LAN')",
+        "type": "string"
+      },
+      "name": {
+        "description": "Descriptive name for the QoS rule",
+        "type": "string"
+      },
+      "priority": {
+        "description": "QoS rule priority (V2 API field)",
+        "type": "integer"
+      },
+      "rate_max_down": {
+        "description": "Maximum download rate in kbps (V2 API field)",
+        "type": "integer"
+      },
+      "rate_max_up": {
+        "description": "Maximum upload rate in kbps (V2 API field)",
+        "type": "integer"
+      },
+      "target_ip_address": {
+        "description": "Specific IP address to target",
+        "type": "string"
+      },
+      "target_subnet": {
+        "description": "Subnet (CIDR notation) to target",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/qos.py#QosRule/to_controller_create"
+  },
+  "/v2/static-dns": {
+    "properties": {
+      "enabled": {
+        "description": "Whether the record is active",
+        "type": "boolean"
+      },
+      "key": {
+        "description": "Hostname / record name (e.g. 'myhost.example.com')",
+        "type": "string"
+      },
+      "port": {
+        "description": "Port number (for SRV records)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "priority": {
+        "description": "Priority (for MX and SRV records, lower = higher priority)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "record_type": {
+        "description": "DNS record type: A, AAAA, CNAME, MX, TXT, SRV",
+        "type": "string"
+      },
+      "ttl": {
+        "description": "Time to live in seconds (0 = default 300s)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "value": {
+        "description": "Record value \u2014 IP for A/AAAA, hostname for CNAME, etc.",
+        "type": "string"
+      },
+      "weight": {
+        "description": "Weight (for SRV records)",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/dns.py#DnsRecord/to_controller_create"
+  },
+  "/v2/static-dns/{record_id}": {
+    "properties": {
+      "enabled": {
+        "description": "Whether the record is active",
+        "type": "boolean"
+      },
+      "key": {
+        "description": "Hostname / record name (e.g. 'myhost.example.com')",
+        "type": "string"
+      },
+      "port": {
+        "description": "Port number (for SRV records)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "priority": {
+        "description": "Priority (for MX and SRV records, lower = higher priority)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "record_type": {
+        "description": "DNS record type: A, AAAA, CNAME, MX, TXT, SRV",
+        "type": "string"
+      },
+      "ttl": {
+        "description": "Time to live in seconds (0 = default 300s)",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "value": {
+        "description": "Record value \u2014 IP for A/AAAA, hostname for CNAME, etc.",
+        "type": "string"
+      },
+      "weight": {
+        "description": "Weight (for SRV records)",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/dns.py#DnsRecord/to_controller_create"
+  },
+  "/v2/trafficroutes": {
+    "properties": {
+      "description": {
+        "description": "Descriptive name for the traffic route (controller field: 'description')",
+        "type": "string"
+      },
+      "enabled": {
+        "description": "Whether the route is active",
+        "type": "boolean"
+      },
+      "kill_switch_enabled": {
+        "description": "Whether the kill switch is enabled (blocks traffic if VPN is down)",
+        "type": "boolean"
+      },
+      "matching_target": {
+        "description": "Specifies the destination/source type: INTERNET, DOMAIN, IP, or REGION",
+        "type": "string"
+      },
+      "network_id": {
+        "description": "Network ID (LAN/VLAN) the route applies to",
+        "type": "string"
+      },
+      "next_hop": {
+        "description": "Next hop IP address (advanced routing)",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/traffic_routes.py#TrafficRoute/to_controller_create"
+  },
+  "/v2/trafficroutes/{route_id}": {
+    "properties": {
+      "description": {
+        "description": "Descriptive name for the traffic route (controller field: 'description')",
+        "type": "string"
+      },
+      "enabled": {
+        "description": "Whether the route is active",
+        "type": "boolean"
+      },
+      "kill_switch_enabled": {
+        "description": "Whether the kill switch is enabled (blocks traffic if VPN is down)",
+        "type": "boolean"
+      },
+      "matching_target": {
+        "description": "Specifies the destination/source type: INTERNET, DOMAIN, IP, or REGION",
+        "type": "string"
+      },
+      "network_id": {
+        "description": "Network ID (LAN/VLAN) the route applies to",
+        "type": "string"
+      },
+      "next_hop": {
+        "description": "Next hop IP address (advanced routing)",
+        "type": "string"
+      }
+    },
+    "source": "sirkirby/unifi-mcp@920cf48:packages/unifi-core/src/unifi_core/network/models/traffic_routes.py#TrafficRoute/to_controller_create"
+  }
+}

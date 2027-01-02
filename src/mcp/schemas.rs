@@ -22,6 +22,20 @@ pub fn tool_definitions() -> Vec<Value> {
 }
 
 fn atomic_tool_definition(capability: &Capability) -> Value {
+    // Keep schema metadata aligned with the existing internal request normalization.
+    let mut effective = capability.clone();
+    if let Some((method, path)) = match capability.action.as_str() {
+        "events" | "unifi_recent_events" | "unifi_get_ips_events" => {
+            Some(("POST", "/v2/system-log/all"))
+        }
+        "unifi_get_traffic_flow_statistics" => Some(("POST", "/v2/traffic-flows")),
+        "unifi_get_gateway_settings" => Some(("GET", "/get/setting/mgmt")),
+        _ => None,
+    } {
+        effective.method = Some(method.to_string());
+        effective.path = Some(path.to_string());
+    }
+    let capability = &effective;
     json!({
         "name": capability.action,
         "description": atomic_description(capability),
@@ -34,6 +48,7 @@ fn atomic_tool_definition(capability: &Capability) -> Value {
             "path": capability.path,
         },
         "inputSchema": atomic_input_schema(capability),
+        "outputSchema": atomic_output_schema(capability),
     })
 }
 
@@ -77,7 +92,7 @@ fn atomic_input_schema(capability: &Capability) -> Value {
             "additionalProperties": false
         }),
         "list_clients" | "list_devices" | "list_networks" | "list_wifi" | "get_system_info" => {
-            hybrid_schema()
+            hybrid_schema(capability.action.as_str())
         }
         "clients" | "devices" | "wlans" | "health" | "alarms" | "sysinfo" | "me" => {
             json!({
@@ -188,8 +203,8 @@ fn client_rf_history_schema() -> Value {
     })
 }
 
-fn hybrid_schema() -> Value {
-    json!({
+fn hybrid_schema(action: &str) -> Value {
+    let mut schema = json!({
         "type": "object",
         "properties": {
             "prefer": {
@@ -203,11 +218,35 @@ fn hybrid_schema() -> Value {
             },
             "query": {
                 "type": "object",
-                "description": "Optional upstream query parameters."
+                "description": "Known scalar query parameters for the selected official or internal backend.",
+                "additionalProperties": {"type": ["string", "number", "boolean", "null"]}
             }
         },
         "additionalProperties": false
-    })
+    });
+    let official_path = match action {
+        "list_clients" => "/v1/sites/{siteId}/clients",
+        "list_devices" => "/v1/sites/{siteId}/devices",
+        "list_networks" => "/v1/sites/{siteId}/networks",
+        "list_wifi" => "/v1/sites/{siteId}/wifi/broadcasts",
+        "get_system_info" => "/v1/info",
+        _ => return schema,
+    };
+    static INPUTS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    let inputs = INPUTS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/network_inputs.json"))
+            .expect("valid Network input schemas")
+    });
+    if let Some(query_fields) = inputs
+        .get(format!("GET {official_path}"))
+        .and_then(|input| input.pointer("/properties/query/properties"))
+    {
+        schema["properties"]["query"]["properties"] = query_fields.clone();
+        schema["properties"]["query"]["description"] = json!(
+            "Documented official query fields when the official backend is selected; the internal backend accepts its own scalar parameters."
+        );
+    }
+    schema
 }
 
 fn generated_schema(capability: &Capability) -> Value {
@@ -228,6 +267,7 @@ fn generated_schema(capability: &Capability) -> Value {
     }
     let mut properties = Map::new();
     let mut required = Vec::new();
+    let mut command_requirements = Vec::new();
 
     if let Some(path) = capability.path.as_deref() {
         for parameter in path_parameters(path) {
@@ -237,6 +277,7 @@ fn generated_schema(capability: &Capability) -> Value {
     }
 
     if let Some(cmd) = unifi::capabilities::internal_network::command(&capability.action) {
+        let mut body_properties = Map::new();
         for field in unifi::capabilities::internal_network::command_fields(cmd) {
             let shape = match *field {
                 "macs" => {
@@ -245,10 +286,23 @@ fn generated_schema(capability: &Capability) -> Value {
                 "port_idx" | "expire" | "minutes" => json!({"type":"integer","minimum":1}),
                 _ => json!({"type":"string","minLength":1}),
             };
-            properties.insert(field.to_string(), shape);
-            required.push(json!(field));
+            properties.insert(field.to_string(), shape.clone());
+            body_properties.insert(field.to_string(), shape);
+            command_requirements.push(json!({"oneOf": [
+                {"required": [field]},
+                {"required": ["body"], "properties": {"body": {"required": [field]}}}
+            ]}));
         }
-        properties.insert("body".into(), json!({"type":"object","description":"Optional controller-specific arguments. The command is fixed by this tool."}));
+        body_properties.insert(
+            "cmd".into(),
+            json!({"type":"string","const":cmd,"description":"Fixed command; omit it."}),
+        );
+        properties.insert("body".into(), json!({
+            "type":"object",
+            "properties":body_properties,
+            "additionalProperties":true,
+            "description":"Optional compatibility arguments; pass each known command field either at the top level or here, never both. The command is fixed by this tool."
+        }));
     } else {
         let path = capability.path.as_deref().unwrap_or_default();
         let query = match path {
@@ -267,7 +321,12 @@ fn generated_schema(capability: &Capability) -> Value {
             }
             _ => json!({}),
         };
-        properties.insert("query".into(), json!({"type":"object","properties":query,"description":"Optional controller query parameters."}));
+        properties.insert("query".into(), json!({
+            "type":"object",
+            "properties":query,
+            "additionalProperties":{"type":["string","number","boolean","null"]},
+            "description":"Documented fields where known; scalar controller firmware extensions are accepted. Omit query if no fields are needed."
+        }));
         if capability.method.as_deref() != Some("GET") {
             let mut body = internal_body(capability);
             if capability.mutating
@@ -286,6 +345,9 @@ fn generated_schema(capability: &Capability) -> Value {
     if !required.is_empty() {
         schema.insert("required".to_string(), Value::Array(required));
     }
+    if !command_requirements.is_empty() {
+        schema.insert("allOf".to_string(), Value::Array(command_requirements));
+    }
     schema.insert("additionalProperties".to_string(), Value::Bool(false));
     Value::Object(schema)
 }
@@ -293,7 +355,26 @@ fn generated_schema(capability: &Capability) -> Value {
 fn internal_body(capability: &Capability) -> Value {
     let path = capability.path.as_deref().unwrap_or_default();
     let fields = match path {
-        "/stat/alluser" | "/stat/guest" => json!({"within":{"type":"integer","minimum":0}}),
+        "/stat/alluser" | "/stat/guest" | "/stat/rogueap" => json!({
+            "within":{"type":"integer","minimum":0}
+        }),
+        "/stat/stadpi" => json!({
+            "type":{"type":"string","enum":["by_cat","by_app"]},
+            "macs":{"type":"array","items":{"type":"string"}}
+        }),
+        "/stat/sitedpi" => json!({
+            "type":{"type":"string","enum":["by_cat","by_app"]},
+            "cats":{"type":"array","items":{"type":"integer"}}
+        }),
+        "/set/setting/mgmt" => json!({"led_enabled":{"type":"boolean"}}),
+        "/v2/traffic-flows" => json!({
+            "timestampFrom":{"type":"integer"},
+            "timestampTo":{"type":"integer"},
+            "pageNumber":{"type":"integer","minimum":0},
+            "pageSize":{"type":"integer","minimum":1},
+            "search_text":{"type":"string"},
+            "skip_count":{"type":"boolean"}
+        }),
         p if p.starts_with("/stat/report/")
             || p == "/stat/session"
             || p == "/stat/authorization" =>
@@ -337,7 +418,15 @@ fn internal_body(capability: &Capability) -> Value {
             json!({"key":{"type":"string"},"value":{"type":"string"},"record_type":{"type":"string"},"ttl":{"type":"integer","minimum":0},"enabled":{"type":"boolean"}})
         }
         "/v2/system-log/all" | "/v2/system-log/count" | "/v2/system-log/critical" => {
-            json!({"timestampFrom":{"type":"integer"},"timestampTo":{"type":"integer"},"pageNumber":{"type":"integer"},"pageSize":{"type":"integer"}})
+            json!({
+                "timestampFrom":{"type":"integer"},"timestampTo":{"type":"integer"},
+                "pageNumber":{"type":"integer","minimum":0},"pageSize":{"type":"integer","minimum":1},
+                "severities":{"type":"array","items":{"type":"string"}},
+                "categories":{"type":"array","items":{"type":"string"}},
+                "keys":{"type":"array","items":{"type":"string"}},
+                "searchText":{"type":"string"},
+                "type":{"type":"string"}
+            })
         }
         "/v2/firewall-policies" | "/v2/firewall-policies/{policy_id}" => {
             json!({"name":{"type":"string"},"enabled":{"type":"boolean"},"source":{"type":"object"},"destination":{"type":"object"},"action":{"type":"string"}})
@@ -349,9 +438,139 @@ fn internal_body(capability: &Capability) -> Value {
         {
             json!({})
         }
-        _ => json!({"name":{"type":"string"},"enabled":{"type":"boolean"}}),
+        _ => json!({}),
     };
-    json!({"type":"object","properties":fields,"description":format!("{}: controller JSON fields; for updates supply the complete configuration required by this firmware.",capability.title)})
+    static INPUT_FIELDS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    let hints = INPUT_FIELDS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/internal_input_fields.json"))
+            .expect("valid internal controller field hints")
+    });
+    let mut fields = fields.as_object().cloned().unwrap_or_default();
+    if let Some(known) = hints.get(path)
+        && let Some(properties) = known["properties"].as_object()
+    {
+        fields.extend(properties.clone());
+    }
+    let evidence = hints.get(path).and_then(|hint| hint["source"].as_str());
+    let description = if capability.source == ApiSourceFamily::Official
+        && path.starts_with("/v1/connector/")
+    {
+        "Connector JSON body is specific to the selected bounded upstream integration operation; consult that operation's specification.".to_string()
+    } else if let Some(evidence) = evidence {
+        format!(
+            "{}: observed controller fields from {evidence}; firmware-specific fields may differ. Supply the complete configuration required by the controller.",
+            capability.title
+        )
+    } else if fields.is_empty() {
+        format!(
+            "{}: this private controller endpoint has no verified operation-specific body fields. Supply a controller-compatible object from existing configuration or primary documentation; do not guess fields.",
+            capability.title
+        )
+    } else {
+        format!(
+            "{}: observed controller JSON fields; firmware-specific fields may differ. For updates supply the complete configuration required by this firmware.",
+            capability.title
+        )
+    };
+    json!({"type":"object","properties":fields,"additionalProperties":true,"description":description})
+}
+
+fn atomic_output_schema(capability: &Capability) -> Value {
+    static OUTPUTS: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    let known = OUTPUTS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../data/network_outputs.json"))
+            .expect("valid Network output schemas")
+    });
+    let key = format!(
+        "{} {}",
+        capability.method.as_deref().unwrap_or_default(),
+        capability.path.as_deref().unwrap_or_default()
+    );
+    let mut result_schema = json!({
+        "type": ["object", "array", "string", "number", "boolean", "null"],
+        "description": "Original controller response. Firmware-dependent payloads are retained without coercion."
+    });
+    if capability.source == ApiSourceFamily::Official
+        && let Some(documented) = known.get(&key)
+    {
+        result_schema = json!({
+            "description": "Documented success shape from the pinned Network OpenAPI, or an unmodified firmware-specific response.",
+            "anyOf": [documented, result_schema]
+        });
+    }
+    // These two composites construct their output locally, rather than
+    // passing through a private firmware-dependent JSON result.
+    match capability.action.as_str() {
+        "get_client_rf_history" => {
+            result_schema = json!({
+                "type": "object",
+                "properties": {
+                    "client": {
+                        "type": "object",
+                        "properties": {
+                            "mac":{"type":"string"},
+                            "ip":{"type":["string","null"]},
+                            "name":{"type":["string","null"]}
+                        },
+                        "required":["mac","ip","name"]
+                    },
+                    "range": {
+                        "type":"object",
+                        "properties":{
+                            "start":{"type":"integer"},
+                            "end":{"type":"integer"},
+                            "granularity":{"type":"string","enum":["5minutes","hourly","daily","monthly"]}
+                        },
+                        "required":["start","end","granularity"]
+                    },
+                    "current":{"type":["object","null"]},
+                    "ap_context":{"type":["object","null"]},
+                    "timeline":{"type":"array","items":{"type":"object"}},
+                    "warnings":{"type":"array","items":{"type":"string"}},
+                    "session_semantics":{"type":"string"}
+                },
+                "required":["client","range","current","ap_context","timeline","warnings","session_semantics"]
+            });
+        }
+        "unifi_get_client_wifi_details" => {
+            result_schema = json!({
+                "type":"object",
+                "properties":{
+                    "provenance":{
+                        "type":"object",
+                        "properties":{
+                            "endpoint":{"type":"string","const":"/stat/sta"},
+                            "kind":{"type":"string","const":"current_client"}
+                        },
+                        "required":["endpoint","kind"]
+                    },
+                    "snr":{"type":"integer"},
+                    "retry_percentage":{"type":"number"},
+                    "band":{"type":"string"}
+                },
+                "required":["provenance"],
+                "additionalProperties":true
+            });
+        }
+        _ => {}
+    }
+    json!({
+        "type": "object",
+        "properties": {
+            "result": result_schema,
+            "resultKind": {
+                "type": "string",
+                "enum": ["object", "array", "string", "number", "boolean", "null"]
+            },
+            "itemCount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of records in the returned array, data array or items array, if present. Not an upstream total."
+            }
+        },
+        "required": ["result", "resultKind"],
+        "additionalProperties": false
+    })
 }
 
 fn path_parameters(path: &str) -> Vec<String> {

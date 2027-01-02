@@ -129,7 +129,7 @@ fn every_atomic_tool_has_a_unique_name_and_matching_permissions() {
         200
     );
     assert_eq!(
-        tool(&tools, "unifi_block_client")["inputSchema"]["required"],
+        tool(&tools, "unifi_block_client")["inputSchema"]["allOf"][0]["oneOf"][0]["required"],
         serde_json::json!(["mac"])
     );
     assert_eq!(
@@ -159,5 +159,73 @@ fn initialize_identity_matches_registry_and_atomic_tool_contract() {
         "server-side",
     ] {
         assert!(instructions.contains(text), "missing {text}");
+    }
+}
+
+#[test]
+fn input_schema_distinguishes_verified_fields_from_firmware_extensions() {
+    let tools = tool_definitions();
+    let dns = &tool(&tools, "unifi_create_dns_record")["inputSchema"]["properties"]["body"];
+    assert_eq!(dns["properties"]["ttl"]["type"], "integer");
+    assert_eq!(dns["properties"]["port"]["type"], "integer");
+    assert_eq!(dns["additionalProperties"], true);
+
+    let forwarding_alias = &tool(&tools, "official_get_firewall_policy_ordering")["inputSchema"]["properties"]
+        ["query"];
+    assert_eq!(
+        forwarding_alias["properties"]["firewallZoneId"]["format"],
+        "uuid"
+    );
+    assert!(forwarding_alias["anyOf"].is_array());
+
+    let event = tool(&tools, "unifi_get_ips_events");
+    assert_eq!(event["annotations"]["path"], "/v2/system-log/all");
+    assert_eq!(
+        event["inputSchema"]["properties"]["body"]["properties"]["keys"]["type"],
+        "array"
+    );
+
+    let unknown = &tool(&tools, "unifi_update_site_ntp")["inputSchema"]["properties"]["body"];
+    assert_eq!(unknown["properties"], serde_json::json!({}));
+    assert!(
+        unknown["description"]
+            .as_str()
+            .unwrap()
+            .contains("no verified operation-specific")
+    );
+    assert_eq!(unknown["additionalProperties"], true);
+}
+
+#[test]
+fn published_schema_gap_inventory_matches_discovery() {
+    let tools = tool_definitions();
+    let snapshot: Value =
+        serde_json::from_str(include_str!("../data/mcp_schema_gaps.json")).unwrap();
+    for field in ["query", "body"] {
+        let present: Vec<_> = tools
+            .iter()
+            .filter(|tool| tool["inputSchema"]["properties"].get(field).is_some())
+            .collect();
+        let empty: std::collections::BTreeSet<_> = present
+            .iter()
+            .filter(|tool| {
+                tool["inputSchema"]["properties"][field]["properties"]
+                    .as_object()
+                    .is_none_or(|properties| properties.is_empty())
+            })
+            .map(|tool| tool["name"].as_str().unwrap())
+            .collect();
+        let listed: std::collections::BTreeSet<_> = snapshot[field]["by_source"]
+            .as_object()
+            .unwrap()
+            .values()
+            .flat_map(|group| group.as_array().unwrap())
+            .map(|name| name.as_str().unwrap())
+            .collect();
+        assert_eq!(
+            present.len(),
+            snapshot[field]["present"].as_u64().unwrap() as usize
+        );
+        assert_eq!(empty, listed, "{field} field inventory changed");
     }
 }

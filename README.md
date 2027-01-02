@@ -9,6 +9,9 @@ and `get_client_rf_history` directly. The older `unifi(action=..., params=...)`
 tool remains as a deprecated compatibility router while consumers migrate.
 The MCP initialize response provides the registry-aligned title, description,
 website, and guidance to discover named tools and respect read/write scopes.
+Each atomic tool includes an output schema and a structured result wrapper; legacy
+text payloads remain unchanged. See the [coverage inventory](docs/unifi_api_coverage.md)
+for documented inputs and explicit private-firmware schema gaps.
 
 **30-second path:** set `UNIFI_URL` and `UNIFI_API_KEY`, then run
 `npx -y @dinglebear/runifi health --json` -> start loopback HTTP with
