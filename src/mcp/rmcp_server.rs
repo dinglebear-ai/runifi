@@ -183,9 +183,22 @@ impl ServerHandler for UnifiRmcpServer {
                 .enable_prompts()
                 .build(),
         )
-        .with_server_info(Implementation::new(
-            self.state.config.server_name.clone(),
-            env!("CARGO_PKG_VERSION"),
+        .with_server_info(
+            Implementation::new(
+                self.state.config.server_name.clone(),
+                env!("CARGO_PKG_VERSION"),
+            )
+            .with_title("UniFi RMCP")
+            .with_description(env!("CARGO_PKG_DESCRIPTION"))
+            .with_website_url(env!("CARGO_PKG_HOMEPAGE")),
+        )
+        .with_instructions(concat!(
+            "Use tools/list and unifi://schema/mcp-tool to discover named UniFi Network tools. ",
+            "Start with health, devices or clients for inspection and use each tool's typed schema. ",
+            "The legacy unifi(action, params) router is compatibility-only and not listed. ",
+            "In scoped authentication, reads require unifi:read (or unifi:admin); writes require unifi:admin. ",
+            "Writes change the selected controller's real network state: confirm the intended action and target with the operator. ",
+            "Controller credentials are configured server-side, never supplied as tool arguments.",
         ))
     }
 }
@@ -248,6 +261,11 @@ fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or_else(|| ErrorData::internal_error("tool definition missing inputSchema", None))?;
+    let output_schema = value
+        .get("outputSchema")
+        .and_then(Value::as_object)
+        .cloned()
+        .ok_or_else(|| ErrorData::internal_error("tool definition missing outputSchema", None))?;
     let read_only = value
         .pointer("/annotations/mutating")
         .and_then(Value::as_bool)
@@ -257,6 +275,7 @@ fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         description,
         Arc::new(input_schema),
     )
+    .with_raw_output_schema(Arc::new(output_schema))
     .with_annotations(
         ToolAnnotations::new()
             .read_only(read_only)
@@ -267,7 +286,27 @@ fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
 fn tool_result_from_json(value: Value) -> Result<CallToolResult, ErrorData> {
     let text = serde_json::to_string_pretty(&value)
         .map_err(|e| ErrorData::internal_error(format!("serialization error: {e}"), None))?;
-    Ok(CallToolResult::success(vec![ContentBlock::text(text)]))
+    let kind = match &value {
+        Value::Object(_) => "object",
+        Value::Array(_) => "array",
+        Value::String(_) => "string",
+        Value::Number(_) => "number",
+        Value::Bool(_) => "boolean",
+        Value::Null => "null",
+    };
+    let count = value
+        .as_array()
+        .or_else(|| value.get("data").and_then(Value::as_array))
+        .or_else(|| value.get("items").and_then(Value::as_array))
+        .map(Vec::len);
+    let mut structured = serde_json::json!({"result": value, "resultKind": kind});
+    if let Some(count) = count {
+        structured["itemCount"] = serde_json::json!(count);
+    }
+    // Preserve the existing text representation for clients that consume it.
+    let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+    result.structured_content = Some(structured);
+    Ok(result)
 }
 
 // ── auth helpers ──────────────────────────────────────────────────────────────
