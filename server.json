@@ -3,7 +3,7 @@
   "name": "ai.dinglebear/runifi",
   "title": "UniFi RMCP",
   "description": "Lets your AI app check and manage your UniFi network: devices, Wi-Fi, firewall and health.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "websiteUrl": "https://runifi.dinglebear.ai",
   "repository": {
     "url": "https://github.com/dinglebear-ai/runifi",
@@ -31,7 +31,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@dinglebear/runifi",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
@@ -104,11 +104,11 @@
       "namespace": "ai.dinglebear",
       "dnsDomain": "dinglebear.ai",
       "distribution": {
-        "npm": "@dinglebear/runifi@0.3.0",
+        "npm": "@dinglebear/runifi@0.4.0",
         "nodePackage": "@dinglebear/runifi"
       },
       "buildInfo": {
-        "version": "0.3.0",
+        "version": "0.4.0",
         "repository": "https://github.com/dinglebear-ai/runifi"
       }
     }
