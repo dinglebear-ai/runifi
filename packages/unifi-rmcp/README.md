@@ -353,7 +353,7 @@ These matter when you run `runifi serve`.
 | `UNIFI_MCP_NO_AUTH` | `false` | `true` turns the password check off |
 | `UNIFI_MCP_DISABLE_HTTP_AUTH` | `false` | An older name for `UNIFI_MCP_NO_AUTH` |
 | `UNIFI_NOAUTH` | `false` | `true` lets runifi start on a network without a password. See [Who can use it](#who-can-use-it) |
-| `UNIFI_MCP_ALLOWED_HOSTS` | empty | Extra host names that apps may use to reach runifi, separated by commas |
+| `UNIFI_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach runifi, separated by commas, such as `192.168.1.5,myserver`. Without it only `localhost` and the public address work |
 | `UNIFI_MCP_ALLOWED_ORIGINS` | empty | Extra websites that may call runifi from a browser, separated by commas |
 | `UNIFI_MCP_HOME` | `~/.unifi-rmcp` | Another settings folder. Only `runifi setup` reads it |
 | `RUST_LOG` | `info` for the server, `warn` otherwise | How much runifi writes to its log |
@@ -445,6 +445,8 @@ You need the files of this repo and Docker.
    ```
 
 Other computers on your network can reach the container on port `40030`, with the token.
+First add the address they use to `UNIFI_MCP_ALLOWED_HOSTS` in `.env`, such as
+`192.168.1.5`, or runifi refuses them.
 Leave `UNIFI_MCP_PORT` at `40030` here: the container expects that port.
 
 Its data is in `~/.unifi-rmcp` on your computer. The container makes user and group 1000
@@ -468,6 +470,7 @@ environment variables and `config.toml`, not `~/.unifi-rmcp/.env`, so it may say
 | Nothing is found on an older controller | It has no UniFi OS | Set `UNIFI_LEGACY=true` |
 | `Refusing to bind MCP server...` | runifi won't start without a password | Set `UNIFI_MCP_TOKEN`, or `UNIFI_MCP_HOST=127.0.0.1` for this computer only |
 | `missing bearer token` or `invalid bearer token` from `/mcp` | The password is missing or wrong | Compare `UNIFI_MCP_TOKEN` with the header your app sends |
+| `Host header is not allowed` | You use a name or address that runifi doesn't know | Add it to `UNIFI_MCP_ALLOWED_HOSTS` |
 | Your app hangs or reports broken JSON | It started the HTTP server instead | Make the app run `runifi mcp`, not `runifi` |
 | A tool asks for `siteId` | `official_*` tools need the long ID of your site | Look it up with `official_list_sites`, then pass `--param siteId=<uuid>`, or `siteId` in the tool |
 | A change is refused | The sign-in may only look | Use a token or sign-in with `unifi:admin`, and check the rights of the UniFi account |

@@ -34,7 +34,7 @@ don't read the `.env` file.
 | `UNIFI_MCP_HOST` | `host` | `0.0.0.0`, every network. Use `127.0.0.1` for this computer only |
 | `UNIFI_MCP_PORT` | `port` | `40030` |
 | `UNIFI_MCP_TOKEN` | `api_token` | empty. Whoever has this password can change your network |
-| `UNIFI_MCP_ALLOWED_HOSTS` | `allowed_hosts` | empty. More host names that apps may use |
+| `UNIFI_MCP_ALLOWED_HOSTS` | `allowed_hosts` | empty. Names or addresses other computers use to reach runifi. It refuses others |
 | `UNIFI_MCP_ALLOWED_ORIGINS` | `allowed_origins` | empty. More websites that may call runifi |
 | `UNIFI_MCP_AUTH_MODE` | `auth.mode` | `bearer`. See [Sign-in with Google](OAUTH.md) |
 | `UNIFI_MCP_PUBLIC_URL` | `auth.public_url` | empty |
